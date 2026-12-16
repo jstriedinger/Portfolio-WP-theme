@@ -90,7 +90,7 @@
 				<p class="showcase-desc is-size-6 mb-4"><?= nl2br( wp_kses_post( $preview_desc ) ) ?></p>
 				<?php endif; ?>
 				<?php if ( ! $without_link ) : ?>
-				<a class="button is-link is-rounded" href="<?= esc_url( $external_link ) ?>">
+				<a class="button is-link is-rounded is-small" href="<?= esc_url( $external_link ) ?>">
 					<span>View project</span>
 					<span class="icon"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
 				</a>
