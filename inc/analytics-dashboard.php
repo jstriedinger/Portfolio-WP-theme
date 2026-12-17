@@ -203,10 +203,10 @@ function jrsp_render_line_chart( $series, $width = 560, $height = 100 ) {
 	$first = DateTime::createFromFormat( 'Ymd', $dates[0] )->format( 'M j' );
 	$last  = DateTime::createFromFormat( 'Ymd', end( $dates ) )->format( 'M j' );
 
-	echo '<svg viewBox="0 0 ' . $width . ' ' . $height . '" width="100%" height="' . $height . '" style="max-width:' . $width . 'px;background:#fff;border:1px solid #dcdcde;border-radius:4px;">';
+	echo '<svg viewBox="0 0 ' . $width . ' ' . $height . '" width="100%" height="' . $height . '" style="display:block;background:#fff;border:1px solid #dcdcde;border-radius:4px;">';
 	echo '<polyline fill="none" stroke="#2271b1" stroke-width="2" points="' . esc_attr( implode( ' ', $points ) ) . '" />';
 	echo '</svg>';
-	echo '<div style="display:flex;justify-content:space-between;max-width:' . $width . 'px;font-size:12px;color:#777;"><span>' . esc_html( $first ) . '</span><span>' . esc_html( $last ) . '</span></div>';
+	echo '<div style="display:flex;justify-content:space-between;font-size:12px;color:#777;"><span>' . esc_html( $first ) . '</span><span>' . esc_html( $last ) . '</span></div>';
 }
 
 /** A horizontal bar list — $items is an array of [label, count] pairs, already sorted. */
@@ -215,8 +215,8 @@ function jrsp_render_bar_list( $items ) {
 	foreach ( $items as list( $label, $count ) ) {
 		$pct = round( $count / $max * 100 );
 		echo '<div style="margin-bottom:10px;">';
-		echo '<div style="display:flex;justify-content:space-between;max-width:560px;font-size:13px;"><span>' . esc_html( $label ) . '</span><span>' . intval( $count ) . '</span></div>';
-		echo '<div style="background:#e2e4e7;max-width:560px;height:8px;border-radius:4px;overflow:hidden;"><div style="background:#2271b1;width:' . $pct . '%;height:100%;"></div></div>';
+		echo '<div style="display:flex;justify-content:space-between;font-size:13px;"><span>' . esc_html( $label ) . '</span><span>' . intval( $count ) . '</span></div>';
+		echo '<div style="background:#e2e4e7;height:8px;border-radius:4px;overflow:hidden;"><div style="background:#2271b1;width:' . $pct . '%;height:100%;"></div></div>';
 		echo '</div>';
 	}
 }
@@ -377,8 +377,17 @@ function jrsp_analytics_render_dashboard() {
 		'cv_download_click'     => 'CV downloads',
 	);
 
+	echo '<style>
+		.jrsp-grid { display: grid; grid-template-columns: repeat(2, minmax(280px, 1fr)); gap: 20px; margin-top: 10px; }
+		.jrsp-grid .jrsp-full { grid-column: 1 / -1; }
+		.jrsp-card { background: #fff; border: 1px solid #dcdcde; border-radius: 6px; padding: 16px 20px 20px; }
+		.jrsp-card h2 { margin: 0 0 14px; font-size: 14px; text-transform: uppercase; letter-spacing: .03em; color: #50575e; }
+		@media (max-width: 900px) { .jrsp-grid { grid-template-columns: 1fr; } }
+	</style>';
+	echo '<div class="jrsp-grid">';
+
 	// --- 1. Page visits by page — plain GA4 "pages and screens" view, bar chart. ---
-	echo '<h2>Page visits</h2>';
+	echo '<div class="jrsp-card jrsp-full"><h2>Page visits</h2>';
 	$pv_rows = jrsp_ga4_pageviews_report( $start, $end );
 	if ( is_wp_error( $pv_rows ) ) {
 		echo '<div class="notice notice-error"><p>' . esc_html( $pv_rows->get_error_message() ) . '</p></div>';
@@ -391,6 +400,7 @@ function jrsp_analytics_render_dashboard() {
 		}
 		jrsp_render_bar_list( $items );
 	}
+	echo '</div>';
 
 	// --- 2 & 3. Reel watches and CV downloads: a number, not a bar, plus a trend line. ---
 	$ts_rows         = jrsp_ga4_events_timeseries( $start, $end, array( 'reel_watch', 'cv_download_click' ) );
@@ -406,14 +416,15 @@ function jrsp_analytics_render_dashboard() {
 	}
 
 	foreach ( array( 'reel_watch', 'cv_download_click' ) as $event ) {
-		echo '<h2>' . esc_html( $labels[ $event ] ) . '</h2>';
+		echo '<div class="jrsp-card"><h2>' . esc_html( $labels[ $event ] ) . '</h2>';
 		if ( is_wp_error( $ts_rows ) ) {
 			echo '<div class="notice notice-error"><p>' . esc_html( $ts_rows->get_error_message() ) . '</p></div>';
-			continue;
+		} else {
+			$series = jrsp_fill_date_series( $series_by_event[ $event ], $start_date, $end_date );
+			echo '<p style="font-size:28px;font-weight:600;margin:0 0 8px;">' . intval( array_sum( $series ) ) . '</p>';
+			jrsp_render_line_chart( $series );
 		}
-		$series = jrsp_fill_date_series( $series_by_event[ $event ], $start_date, $end_date );
-		echo '<p style="font-size:28px;font-weight:600;margin:0 0 8px;">' . intval( array_sum( $series ) ) . '</p>';
-		jrsp_render_line_chart( $series );
+		echo '</div>';
 	}
 
 	// --- 4. Project view clicks & trailer plays: total, broken down by project. ---
@@ -435,20 +446,21 @@ function jrsp_analytics_render_dashboard() {
 	}
 
 	foreach ( array( 'project_view_click', 'project_trailer_click' ) as $event ) {
-		echo '<h2>' . esc_html( $labels[ $event ] ) . ' — ' . intval( $totals[ $event ] ) . ' total</h2>';
+		echo '<div class="jrsp-card"><h2>' . esc_html( $labels[ $event ] ) . ' — ' . intval( $totals[ $event ] ) . ' total</h2>';
 		if ( is_wp_error( $label_rows ) ) {
 			echo '<div class="notice notice-error"><p>' . esc_html( $label_rows->get_error_message() ) . '</p></div>';
-			continue;
-		}
-		if ( empty( $by_event_label[ $event ] ) ) {
+		} elseif ( empty( $by_event_label[ $event ] ) ) {
 			echo '<p style="color:#777;">No per-project data yet.</p>';
-			continue;
+		} else {
+			arsort( $by_event_label[ $event ] );
+			$items = array();
+			foreach ( $by_event_label[ $event ] as $label => $count ) {
+				$items[] = array( $label, $count );
+			}
+			jrsp_render_bar_list( $items );
 		}
-		arsort( $by_event_label[ $event ] );
-		$items = array();
-		foreach ( $by_event_label[ $event ] as $label => $count ) {
-			$items[] = array( $label, $count );
-		}
-		jrsp_render_bar_list( $items );
+		echo '</div>';
 	}
+
+	echo '</div>'; // .jrsp-grid
 }
