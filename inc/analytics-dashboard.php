@@ -14,7 +14,6 @@
  * reel_watch, project_trailer_click, project_view_click, cv_download_click.
  */
 
-define( 'JRSP_GA4_EVENTS', array( 'reel_watch', 'project_trailer_click', 'project_view_click', 'cv_download_click' ) );
 define( 'JRSP_GA4_SCOPE', 'https://www.googleapis.com/auth/analytics.readonly' );
 
 add_action( 'admin_menu', 'jrsp_analytics_menu' );
@@ -90,11 +89,11 @@ function jrsp_ga4_get_access_token() {
 }
 
 /**
- * Runs a GA4 runReport query for our 4 known events, grouped by event name + label,
- * over the given date range. $start/$end are either GA4 relative strings ("today",
- * "7daysAgo") or literal YYYY-MM-DD dates.
+ * Runs a raw GA4 runReport request body against the Data API. $body is the full
+ * runReport JSON payload (dateRanges/dimensions/metrics/etc.) — the 3 report
+ * functions below build that payload for each specific view this page shows.
  */
-function jrsp_ga4_run_report( $start, $end ) {
+function jrsp_ga4_query( $body ) {
 	$access_token = jrsp_ga4_get_access_token();
 	if ( is_wp_error( $access_token ) ) {
 		return $access_token;
@@ -109,18 +108,7 @@ function jrsp_ga4_run_report( $start, $end ) {
 			'Authorization' => 'Bearer ' . $access_token,
 			'Content-Type'  => 'application/json',
 		),
-		'body'    => wp_json_encode( array(
-			'dateRanges'      => array( array( 'startDate' => $start, 'endDate' => $end ) ),
-			'dimensions'      => array( array( 'name' => 'eventName' ), array( 'name' => 'customEvent:label' ) ),
-			'metrics'         => array( array( 'name' => 'eventCount' ) ),
-			'dimensionFilter' => array(
-				'filter' => array(
-					'fieldName'     => 'eventName',
-					'inListFilter'  => array( 'values' => JRSP_GA4_EVENTS ),
-				),
-			),
-			'limit'           => 1000,
-		) ),
+		'body'    => wp_json_encode( $body ),
 	) );
 
 	if ( is_wp_error( $response ) ) {
@@ -136,6 +124,101 @@ function jrsp_ga4_run_report( $start, $end ) {
 	}
 
 	return $data['rows'] ?? array();
+}
+
+/** Top pages by views — the plain "pages and screens" view, no event filter. */
+function jrsp_ga4_pageviews_report( $start, $end ) {
+	return jrsp_ga4_query( array(
+		'dateRanges' => array( array( 'startDate' => $start, 'endDate' => $end ) ),
+		'dimensions' => array( array( 'name' => 'pagePath' ) ),
+		'metrics'    => array( array( 'name' => 'screenPageViews' ) ),
+		'orderBys'   => array( array( 'metric' => array( 'metricName' => 'screenPageViews' ), 'desc' => true ) ),
+		'limit'      => 15,
+	) );
+}
+
+/** Per-day counts for the given events — used to draw the reel-watch/CV-download line charts. */
+function jrsp_ga4_events_timeseries( $start, $end, $events ) {
+	return jrsp_ga4_query( array(
+		'dateRanges'      => array( array( 'startDate' => $start, 'endDate' => $end ) ),
+		'dimensions'      => array( array( 'name' => 'date' ), array( 'name' => 'eventName' ) ),
+		'metrics'         => array( array( 'name' => 'eventCount' ) ),
+		'dimensionFilter' => array(
+			'filter' => array(
+				'fieldName'    => 'eventName',
+				'inListFilter' => array( 'values' => $events ),
+			),
+		),
+		'orderBys' => array( array( 'dimension' => array( 'dimensionName' => 'date' ) ) ),
+		'limit'    => 1000,
+	) );
+}
+
+/** Counts for the given events, broken down by the "label" custom dimension (project name). */
+function jrsp_ga4_events_by_label( $start, $end, $events ) {
+	return jrsp_ga4_query( array(
+		'dateRanges'      => array( array( 'startDate' => $start, 'endDate' => $end ) ),
+		'dimensions'      => array( array( 'name' => 'eventName' ), array( 'name' => 'customEvent:label' ) ),
+		'metrics'         => array( array( 'name' => 'eventCount' ) ),
+		'dimensionFilter' => array(
+			'filter' => array(
+				'fieldName'    => 'eventName',
+				'inListFilter' => array( 'values' => $events ),
+			),
+		),
+		'limit' => 1000,
+	) );
+}
+
+/** Fills in zero-count days so the line chart is continuous, not just the days GA4 returned. */
+function jrsp_fill_date_series( $counts_by_date, DateTime $start_date, DateTime $end_date ) {
+	$series = array();
+	$cursor = clone $start_date;
+	while ( $cursor <= $end_date ) {
+		$series[ $cursor->format( 'Ymd' ) ] = $counts_by_date[ $cursor->format( 'Ymd' ) ] ?? 0;
+		$cursor->modify( '+1 day' );
+	}
+	return $series;
+}
+
+/** A plain SVG line chart — no JS, just a polyline over a zero-filled day-by-day series. */
+function jrsp_render_line_chart( $series, $width = 560, $height = 100 ) {
+	$values = array_values( $series );
+	if ( count( $values ) < 2 ) {
+		echo '<p style="color:#777;">Not enough data yet to chart.</p>';
+		return;
+	}
+
+	$max    = max( 1, max( $values ) );
+	$pad    = 4;
+	$count  = count( $values );
+	$points = array();
+	foreach ( $values as $i => $v ) {
+		$x        = $pad + ( $i / ( $count - 1 ) ) * ( $width - 2 * $pad );
+		$y        = $height - $pad - ( $v / $max ) * ( $height - 2 * $pad );
+		$points[] = round( $x, 1 ) . ',' . round( $y, 1 );
+	}
+
+	$dates = array_keys( $series );
+	$first = DateTime::createFromFormat( 'Ymd', $dates[0] )->format( 'M j' );
+	$last  = DateTime::createFromFormat( 'Ymd', end( $dates ) )->format( 'M j' );
+
+	echo '<svg viewBox="0 0 ' . $width . ' ' . $height . '" width="100%" height="' . $height . '" style="max-width:' . $width . 'px;background:#fff;border:1px solid #dcdcde;border-radius:4px;">';
+	echo '<polyline fill="none" stroke="#2271b1" stroke-width="2" points="' . esc_attr( implode( ' ', $points ) ) . '" />';
+	echo '</svg>';
+	echo '<div style="display:flex;justify-content:space-between;max-width:' . $width . 'px;font-size:12px;color:#777;"><span>' . esc_html( $first ) . '</span><span>' . esc_html( $last ) . '</span></div>';
+}
+
+/** A horizontal bar list — $items is an array of [label, count] pairs, already sorted. */
+function jrsp_render_bar_list( $items ) {
+	$max = max( 1, max( array_column( $items, 1 ) ) );
+	foreach ( $items as list( $label, $count ) ) {
+		$pct = round( $count / $max * 100 );
+		echo '<div style="margin-bottom:10px;">';
+		echo '<div style="display:flex;justify-content:space-between;max-width:560px;font-size:13px;"><span>' . esc_html( $label ) . '</span><span>' . intval( $count ) . '</span></div>';
+		echo '<div style="background:#e2e4e7;max-width:560px;height:8px;border-radius:4px;overflow:hidden;"><div style="background:#2271b1;width:' . $pct . '%;height:100%;"></div></div>';
+		echo '</div>';
+	}
 }
 
 function jrsp_analytics_render_page() {
@@ -248,27 +331,37 @@ function jrsp_analytics_render_settings_form( $client_id, $client_secret, $prope
 }
 
 function jrsp_analytics_render_dashboard() {
+	// --- date range: resolve to real PHP dates, not just GA4's relative strings,
+	// so the line charts can be zero-filled day by day. ---
 	$range = sanitize_text_field( $_GET['range'] ?? '7d' );
-	$ranges = array(
-		'today' => array( 'today', 'today', 'Today' ),
-		'7d'    => array( '7daysAgo', 'today', 'Last 7 days' ),
-		'30d'   => array( '30daysAgo', 'today', 'Last 30 days' ),
-	);
-	if ( $range === 'custom' && ! empty( $_GET['start'] ) && ! empty( $_GET['end'] ) ) {
-		$start = sanitize_text_field( $_GET['start'] );
-		$end   = sanitize_text_field( $_GET['end'] );
-	} else {
-		if ( ! isset( $ranges[ $range ] ) ) {
-			$range = '7d';
-		}
-		list( $start, $end ) = $ranges[ $range ];
+	$today = new DateTime( 'today', wp_timezone() );
+	$start_date = $end_date = null;
+
+	if ( $range === 'today' ) {
+		$start_date = clone $today;
+		$end_date   = clone $today;
+	} elseif ( $range === '30d' ) {
+		$start_date = ( clone $today )->modify( '-29 days' );
+		$end_date   = clone $today;
+	} elseif ( $range === 'custom' && ! empty( $_GET['start'] ) && ! empty( $_GET['end'] ) ) {
+		$start_date = DateTime::createFromFormat( 'Y-m-d', sanitize_text_field( $_GET['start'] ) );
+		$end_date   = DateTime::createFromFormat( 'Y-m-d', sanitize_text_field( $_GET['end'] ) );
 	}
+
+	if ( ! $start_date || ! $end_date ) {
+		$range      = '7d';
+		$start_date = ( clone $today )->modify( '-6 days' );
+		$end_date   = clone $today;
+	}
+
+	$start = $start_date->format( 'Y-m-d' );
+	$end   = $end_date->format( 'Y-m-d' );
 
 	echo '<form method="get" style="margin:1.5em 0;">';
 	echo '<input type="hidden" name="page" value="jrsp-analytics">';
 	echo '<select name="range" onchange="this.form.submit()">';
-	foreach ( $ranges as $key => $def ) {
-		echo '<option value="' . esc_attr( $key ) . '"' . selected( $range, $key, false ) . '>' . esc_html( $def[2] ) . '</option>';
+	foreach ( array( 'today' => 'Today', '7d' => 'Last 7 days', '30d' => 'Last 30 days' ) as $key => $text ) {
+		echo '<option value="' . esc_attr( $key ) . '"' . selected( $range, $key, false ) . '>' . esc_html( $text ) . '</option>';
 	}
 	echo '<option value="custom"' . selected( $range, 'custom', false ) . '>Custom range</option>';
 	echo '</select> ';
@@ -277,56 +370,85 @@ function jrsp_analytics_render_dashboard() {
 	echo '<button type="submit" class="button">Apply</button>';
 	echo '</form>';
 
-	$rows = jrsp_ga4_run_report( $start, $end );
-
-	if ( is_wp_error( $rows ) ) {
-		echo '<div class="notice notice-error"><p>' . esc_html( $rows->get_error_message() ) . '</p></div>';
-		return;
-	}
-
-	// Totals per event, and per-label breakdown for events that carry one.
-	$totals = array_fill_keys( JRSP_GA4_EVENTS, 0 );
-	$by_label = array();
-	foreach ( $rows as $row ) {
-		$event_name = $row['dimensionValues'][0]['value'];
-		$label      = $row['dimensionValues'][1]['value'];
-		$count      = intval( $row['metricValues'][0]['value'] );
-
-		if ( isset( $totals[ $event_name ] ) ) {
-			$totals[ $event_name ] += $count;
-		}
-		if ( $label && $label !== '(not set)' ) {
-			$by_label[ $event_name ][ $label ] = ( $by_label[ $event_name ][ $label ] ?? 0 ) + $count;
-		}
-	}
-
-	$max_total = max( 1, max( $totals ) );
-	$labels    = array(
-		'reel_watch'             => 'Reel watches',
-		'project_trailer_click'  => 'Project trailer plays',
-		'project_view_click'     => 'Project view clicks',
-		'cv_download_click'      => 'CV downloads',
+	$labels = array(
+		'reel_watch'            => 'Reel watches',
+		'project_trailer_click' => 'Project trailer plays',
+		'project_view_click'    => 'Project view clicks',
+		'cv_download_click'     => 'CV downloads',
 	);
 
-	echo '<h2>Totals</h2>';
-	foreach ( $totals as $event => $count ) {
-		$pct = round( $count / $max_total * 100 );
-		echo '<div style="margin-bottom:12px;">';
-		echo '<div style="display:flex;justify-content:space-between;max-width:500px;"><strong>' . esc_html( $labels[ $event ] ) . '</strong><span>' . intval( $count ) . '</span></div>';
-		echo '<div style="background:#e2e4e7;max-width:500px;height:10px;border-radius:5px;overflow:hidden;"><div style="background:#2271b1;width:' . $pct . '%;height:100%;"></div></div>';
-		echo '</div>';
+	// --- 1. Page visits by page — plain GA4 "pages and screens" view, bar chart. ---
+	echo '<h2>Page visits</h2>';
+	$pv_rows = jrsp_ga4_pageviews_report( $start, $end );
+	if ( is_wp_error( $pv_rows ) ) {
+		echo '<div class="notice notice-error"><p>' . esc_html( $pv_rows->get_error_message() ) . '</p></div>';
+	} elseif ( empty( $pv_rows ) ) {
+		echo '<p style="color:#777;">No page visit data yet for this range.</p>';
+	} else {
+		$items = array();
+		foreach ( $pv_rows as $row ) {
+			$items[] = array( $row['dimensionValues'][0]['value'], intval( $row['metricValues'][0]['value'] ) );
+		}
+		jrsp_render_bar_list( $items );
+	}
+
+	// --- 2 & 3. Reel watches and CV downloads: a number, not a bar, plus a trend line. ---
+	$ts_rows         = jrsp_ga4_events_timeseries( $start, $end, array( 'reel_watch', 'cv_download_click' ) );
+	$series_by_event = array( 'reel_watch' => array(), 'cv_download_click' => array() );
+	if ( ! is_wp_error( $ts_rows ) ) {
+		foreach ( $ts_rows as $row ) {
+			$date  = $row['dimensionValues'][0]['value'];
+			$event = $row['dimensionValues'][1]['value'];
+			if ( isset( $series_by_event[ $event ] ) ) {
+				$series_by_event[ $event ][ $date ] = intval( $row['metricValues'][0]['value'] );
+			}
+		}
+	}
+
+	foreach ( array( 'reel_watch', 'cv_download_click' ) as $event ) {
+		echo '<h2>' . esc_html( $labels[ $event ] ) . '</h2>';
+		if ( is_wp_error( $ts_rows ) ) {
+			echo '<div class="notice notice-error"><p>' . esc_html( $ts_rows->get_error_message() ) . '</p></div>';
+			continue;
+		}
+		$series = jrsp_fill_date_series( $series_by_event[ $event ], $start_date, $end_date );
+		echo '<p style="font-size:28px;font-weight:600;margin:0 0 8px;">' . intval( array_sum( $series ) ) . '</p>';
+		jrsp_render_line_chart( $series );
+	}
+
+	// --- 4. Project view clicks & trailer plays: total, broken down by project. ---
+	$label_rows     = jrsp_ga4_events_by_label( $start, $end, array( 'project_view_click', 'project_trailer_click' ) );
+	$by_event_label = array();
+	$totals         = array( 'project_view_click' => 0, 'project_trailer_click' => 0 );
+	if ( ! is_wp_error( $label_rows ) ) {
+		foreach ( $label_rows as $row ) {
+			$event = $row['dimensionValues'][0]['value'];
+			$label = $row['dimensionValues'][1]['value'];
+			$count = intval( $row['metricValues'][0]['value'] );
+			if ( isset( $totals[ $event ] ) ) {
+				$totals[ $event ] += $count;
+				if ( $label && $label !== '(not set)' ) {
+					$by_event_label[ $event ][ $label ] = $count;
+				}
+			}
+		}
 	}
 
 	foreach ( array( 'project_view_click', 'project_trailer_click' ) as $event ) {
-		if ( empty( $by_label[ $event ] ) ) {
+		echo '<h2>' . esc_html( $labels[ $event ] ) . ' — ' . intval( $totals[ $event ] ) . ' total</h2>';
+		if ( is_wp_error( $label_rows ) ) {
+			echo '<div class="notice notice-error"><p>' . esc_html( $label_rows->get_error_message() ) . '</p></div>';
 			continue;
 		}
-		arsort( $by_label[ $event ] );
-		echo '<h2>' . esc_html( $labels[ $event ] ) . ' by project</h2>';
-		echo '<table class="widefat striped" style="max-width:500px;"><thead><tr><th>Project</th><th>Clicks</th></tr></thead><tbody>';
-		foreach ( $by_label[ $event ] as $label => $count ) {
-			echo '<tr><td>' . esc_html( $label ) . '</td><td>' . intval( $count ) . '</td></tr>';
+		if ( empty( $by_event_label[ $event ] ) ) {
+			echo '<p style="color:#777;">No per-project data yet.</p>';
+			continue;
 		}
-		echo '</tbody></table>';
+		arsort( $by_event_label[ $event ] );
+		$items = array();
+		foreach ( $by_event_label[ $event ] as $label => $count ) {
+			$items[] = array( $label, $count );
+		}
+		jrsp_render_bar_list( $items );
 	}
 }
