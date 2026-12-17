@@ -5,14 +5,18 @@ Template Name: All Projects
 
 /**
  * Selectable page template (wp-admin > Page Attributes > Template). Pick it for whatever
- * page should list every project — simple: page title, a one-line "contact me" prompt, then
- * every published project as a 3-up card grid ([all_projects] shortcode), plus whatever the
- * page's own content editor has (optional).
+ * page should list every project — simple: page title, a one-line "contact me" prompt, the
+ * page's own content editor (optional), then two sections as 3-up card grids: "Shipped"
+ * ([all_projects exclude_tag="coursework"] — everything NOT tagged "coursework", so an
+ * untagged project defaults here) and "Coursework" ([all_projects tag="coursework"]).
+ * A section with no matching posts yet just doesn't render (no empty heading).
  */
 
 get_header();
 
 $contact_email = jrsp_get_contact_email();
+$shipped_html    = do_shortcode( '[all_projects exclude_tag="coursework"]' );
+$coursework_html = do_shortcode( '[all_projects tag="coursework"]' );
 ?>
 
 <section class="section">
@@ -34,7 +38,16 @@ $contact_email = jrsp_get_contact_email();
 			<?php endif; ?>
 		<?php endwhile; endif; ?>
 
-		<?php echo do_shortcode( '[all_projects]' ); ?>
+		<?php if ( $shipped_html ) : ?>
+		<h2 class="title is-3 canela-font section-title">Shipped</h2>
+		<?php echo $shipped_html; ?>
+		<?php endif; ?>
+
+		<?php if ( $coursework_html ) : ?>
+		<h2 class="title is-3 canela-font section-title<?= $shipped_html ? ' mt-6 pt-6' : '' ?>">Coursework & learning</h2>
+		<?php echo $coursework_html; ?>
+		<?php endif; ?>
+		<br>
 	</div>
 </section>
 

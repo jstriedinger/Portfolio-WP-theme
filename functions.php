@@ -431,19 +431,48 @@ function selected_projects_shortcode( $atts ) {
 }
 add_shortcode( 'selected_projects', 'selected_projects_shortcode' );
 
-// All Projects Shortcode — every published project, in the same manual drag-order
-// (menu_order, via the Post Types Order plugin) used for single-project prev/next.
-// Used by page-projects.php (/projects).
+// All Projects Shortcode — every published project, optionally filtered by `tag` or
+// narrowed by `exclude_tag` (e.g. the /projects page's "Shipped" section is everything
+// NOT tagged "coursework" — untagged projects default to Shipped, only an explicit
+// "coursework" tag moves a project out of it), in the same manual drag-order (menu_order,
+// via the Post Types Order plugin) used for single-project prev/next.
+// Used by page-templates/projects-template.php (/projects).
 function all_projects_shortcode( $atts ) {
-	$projects = get_posts( array(
+	$atts = shortcode_atts( array(
+		'tag'         => '',
+		'exclude_tag' => '',
+	), $atts, 'all_projects' );
+
+	$args = array(
 		'post_type'      => 'project',
 		'posts_per_page' => -1,
 		'post_status'    => 'publish',
 		'orderby'        => 'menu_order',
 		'order'          => 'ASC',
-	) );
+	);
+
+	if ( ! empty( $atts['tag'] ) ) {
+		$args['tag'] = $atts['tag'];
+	}
+
+	if ( ! empty( $atts['exclude_tag'] ) ) {
+		$args['tax_query'] = array( array(
+			'taxonomy' => 'post_tag',
+			'field'    => 'slug',
+			'terms'    => $atts['exclude_tag'],
+			'operator' => 'NOT IN',
+		) );
+	}
+
+	$projects = get_posts( $args );
 
 	if ( empty( $projects ) ) {
+		// A tag-filtered/excluded call (one of the /projects page's sections) just renders
+		// nothing while that tag has no posts yet, rather than showing "No projects found"
+		// per section — only the unfiltered, whole-site-empty case shows that placeholder.
+		if ( ! empty( $atts['tag'] ) || ! empty( $atts['exclude_tag'] ) ) {
+			return '';
+		}
 		ob_start();
 		include get_template_directory() . '/template-parts/projects-empty.php';
 		return ob_get_clean();

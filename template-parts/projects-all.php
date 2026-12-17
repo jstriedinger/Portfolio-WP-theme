@@ -1,6 +1,7 @@
 <?php
 /**
- * /projects page — every published project (page-projects.php), simple 3-up card grid.
+ * /projects page (page-templates/projects-template.php) — every published project, or just
+ * those matching the tag passed to [all_projects], as a simple 3-up card grid.
  * Reads $projects (array of WP_Post `project` posts, already in menu_order per
  * all_projects_shortcode()). Each card: featured image (its hover-preview video if it has
  * one), name, then a role/tech/tags line reusing selected-projects.php's .selected-project-tags
@@ -16,7 +17,7 @@
  */
 ?>
 <div class="projects-all">
-	<div class="columns is-multiline is-variable is-5">
+	<div class="columns is-multiline is-8">
 		<?php foreach ( $projects as $project ) :
 			$project_meta  = get_fields( $project->ID );
 			$preview       = $project_meta['preview'] ?? [];
