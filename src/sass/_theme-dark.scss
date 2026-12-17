@@ -583,18 +583,75 @@ body:not(.theme-light) {
 		@include fade-to-ground;
 	}
 
-	// Hero, reel-video variant (front-page.php: ACF `reel_video`, a muted/looping YouTube embed
-	// in the same column as .intro-image, shown instead of it when set). Same card radius + shadow
-	// as the single-project trailer embed (.project-feature-thing .embed-container).
-	.intro-reel-video {
+	// Hero, reel-video variant (front-page.php: ACF `reel_video`, shown in the same column as
+	// .intro-image when set). An always-on, silent ambient loop (auto-plays once in view — the
+	// .only-video pattern already used for some project cards, see initVideoHover() in app.js —
+	// when `reel_loop` gives a local mp4; otherwise a muted/looping YouTube embed with its chrome
+	// turned off) behind a "Watch reel" button that opens the real video, with sound, in the
+	// shared #video-modal (template-parts/video-modal.php).
+	.reel-card {
+		position: relative;
+		overflow: hidden;
 		border-radius: $dk-radius-lg;
 		box-shadow: 0 24px 48px -20px rgba(0, 0, 0, 0.7);
+		background: $dk-bg-1;
 
-		iframe {
-			display: block;
+		// The poster (site featured image, or YouTube's own thumbnail — see front-page.php) sits
+		// behind the loop/embed at all times, so there's never an empty box while either loads.
+		img,
+		.project-video {
+			position: absolute;
+			inset: 0;
 			width: 100%;
 			height: 100%;
-			border: 0;
+			object-fit: cover;
+		}
+	}
+
+	// Chrome-hidden YouTube embed, only present when there's no `reel_loop` mp4 (front-page.php).
+	// Non-interactive — the .reel-play button on top is the only click target — and faded in only
+	// once it's actually ready (initReelEmbed() in app.js), so the poster image shows until then.
+	.reel-bg-embed {
+		width: 100%;
+		height: 100%;
+		border: 0;
+		pointer-events: none;
+		opacity: 0;
+		transition: opacity 0.6s ease;
+
+		&.is-ready {
+			opacity: 1;
+		}
+	}
+
+	.reel-play {
+		border: 0;
+		gap: 10px;
+		background: rgba($dk-bg-1, 0.35);
+		cursor: pointer;
+		opacity: 0;
+		transition: opacity 0.25s ease;
+
+		.icon {
+			pointer-events: none; // the whole <button> is the click target
+		}
+
+		.reel-play-label {
+			font-size: 0.85rem;
+			letter-spacing: 0.02em;
+			color: $dk-ink;
+			pointer-events: none;
+		}
+	}
+
+	.reel-card:hover .reel-play,
+	.reel-play:focus-visible {
+		opacity: 1;
+	}
+
+	@media (hover: none) {
+		.reel-play {
+			opacity: 1;
 		}
 	}
 
@@ -802,6 +859,14 @@ body:not(.theme-light) {
 
 		.role-text {
 			color: $dk-accent;
+		}
+
+		// Bulma's .button sets its own display (inline-flex), same specificity as the browser's
+		// [hidden] rule and later in the cascade, so it wins and the "View project" button stays
+		// visible even when initVideoModal() (app.js) sets it hidden for a trailer with no project
+		// link — the hero reel button, or any trailer-play with without_link set.
+		#video-modal-link[hidden] {
+			display: none;
 		}
 
 		.video-frame {

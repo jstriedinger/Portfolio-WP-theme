@@ -31,7 +31,7 @@ $coursework_items = get_field( 'coursework_items' ) ?: [];
 	<div class="container is-max-widescreen">
 		<div class="columns is-centered">
 			<div class="column has-text-centered">
-				<h1 class="title is-2 canela-font"><?php the_title(); ?></h1>
+				<h1 class="title is-1 canela-font"><?php the_title(); ?></h1>
 			</div>
 		</div>
 

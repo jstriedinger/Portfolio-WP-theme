@@ -117,8 +117,11 @@ function jrsp_scripts() {
 		'jrsp-js',
 		'jrsp_ajax',
 		array(
-			'ajaxurl' => site_url() . '/wp-admin/admin-ajax.php',
-			'nonce'   => wp_create_nonce( 'ajax-jrsp-nonce' ),
+			'ajaxurl'       => site_url() . '/wp-admin/admin-ajax.php',
+			'nonce'         => wp_create_nonce( 'ajax-jrsp-nonce' ),
+			// Same self-exclusion as the Clarity tag in header.php: Jose's own admin browsing,
+			// and any non-production environment, never sends GA4 click events.
+			'track_enabled' => ( ! current_user_can( 'administrator' ) && wp_get_environment_type() === 'production' ) ? '1' : '',
 		)
 	);
 

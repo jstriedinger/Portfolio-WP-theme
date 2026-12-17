@@ -49,7 +49,7 @@ $coursework_html = do_shortcode( '[coursework_items]' );
 		foreach ( [
 			[ 'Shipped games',      $shipped_html ],
 			[ 'Other projects',     $other_html ],
-			[ 'Course and learning', $coursework_html ],
+			[ 'Coursework and learning', $coursework_html ],
 		] as [ $heading, $html ] ) :
 			if ( ! $html ) {
 				continue;

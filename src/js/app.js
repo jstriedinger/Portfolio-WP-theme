@@ -53,7 +53,7 @@ const getProjects = async (cat, projectsNode) => {
 // Video hover functionality
 const initVideoHover = () => {
 	const hoverVideoItems = document.querySelectorAll('.showcase-row.has-video, .showcase-card.has-video');
-	const autoVideoItems = document.querySelectorAll('.showcase-row.only-video, .showcase-card.only-video');
+	const autoVideoItems = document.querySelectorAll('.showcase-row.only-video, .showcase-card.only-video, .reel-card.only-video');
 	
 	// Handle hover videos
 	hoverVideoItems.forEach(item => {
@@ -420,6 +420,23 @@ const initHeroReel = () => {
 	wide.addEventListener( 'change', load )
 }
 
+// Reel card's YouTube-embed fallback (front-page.php: only rendered when no `reel_loop` mp4 is
+// set). The poster image (site featured image, or YouTube's own thumbnail) is always underneath
+// it, so it starts hidden and only fades in once playback has actually settled in. `controls=0`
+// hides YouTube's control bar, but not its own title/channel-avatar/play-pause "now playing" card —
+// that's baked into the embed itself and has no disabling param — which it shows for a few seconds
+// at the start of any playback regardless of autoplay or hover. Waiting it out behind the poster
+// (rather than revealing on the iframe's `load`, which fires long before that card clears) is the
+// only lever available short of swapping to the full YouTube IFrame Player API for a precise
+// onStateChange('playing') signal — worth it if this delay ever drifts out of sync.
+const initReelEmbed = () => {
+	const iframe = document.querySelector( '.reel-bg-embed' )
+	if ( ! iframe ) return
+	iframe.addEventListener( 'load', () => {
+		setTimeout( () => iframe.classList.add( 'is-ready' ), 3200 )
+	} )
+}
+
 const initHeroIntro = () => {
 	// Reduced motion: no intro, and hold the background reel on its first frame.
 	if ( heroReducedMotion ) {
@@ -463,9 +480,59 @@ const startMainAnimations = () => {
 	initSectionScrollSpy('coursework-sidebar');
 };
 
+// Generic analytics clicks: any element with data-track="<event name>" (optionally data-label="…",
+// reported in GA4 as the "label" event parameter) fires one GA4 event via gtag() — the same
+// function MonsterInsights (Google Analytics for WordPress) already puts on window, so this needs
+// no extra plugin. Currently just the hero's "Download CV" and "View project"/"Read more" — simple
+// page-visit questions (did they reach the About page, the projects page, a given project's page)
+// are answered by GA4's own automatic pageview-by-path reporting instead, no event needed.
+//
+// .trailer-play clicks are skipped here — initVideoModal() below fires their event itself, with the
+// title/role already on hand, so counting them here too would double them.
+//
+// Most of these elements are plain links that navigate away immediately, which can outrun gtag's
+// own request before it sends — the standard GA4 fix (event_callback + event_timeout) is used here:
+// hold the navigation for the event to report, but at most 300ms, so a slow/blocked request never
+// leaves a click stuck.
+//
+// trackingEnabled(): same self-exclusion as the Clarity tag in header.php — Jose's own admin
+// browsing, and any non-production environment, never sends a GA4 event. Flag comes from
+// functions.php's wp_localize_script, computed with the identical current_user_can()/
+// wp_get_environment_type() check Clarity already uses.
+const trackingEnabled = () => typeof window.jrsp_ajax !== 'undefined' && window.jrsp_ajax.track_enabled === '1';
+
+const initAnalyticsClicks = () => {
+	document.addEventListener('click', (e) => {
+		const el = e.target.closest('[data-track]');
+		if (!el || el.classList.contains('trailer-play') || typeof window.gtag !== 'function' || !trackingEnabled()) return;
+
+		const params = el.dataset.label ? { label: el.dataset.label } : {};
+		const href = el.tagName === 'A' && el.getAttribute('target') !== '_blank' ? el.getAttribute('href') : null;
+
+		if (href && !href.startsWith('#')) {
+			e.preventDefault();
+			let navigated = false;
+			const go = () => {
+				if (navigated) return;
+				navigated = true;
+				window.location.href = href;
+			};
+			params.event_callback = go;
+			params.event_timeout = 300;
+			window.gtag('event', el.dataset.track, params);
+			setTimeout(go, 300); // event_timeout alone doesn't fire if the request never completes at all
+		} else {
+			window.gtag('event', el.dataset.track, params);
+		}
+	});
+};
+
 // Trailer modal: a .trailer-play button (data-embed = YouTube/Vimeo embed URL, plus data-title,
 // data-role, data-url for the header) opens the shared
-// #video-modal; closing clears the iframe so the video stops.
+// #video-modal; closing clears the iframe so the video stops. A button can also carry
+// data-track (e.g. the hero reel's "Watch reel" button) to fire a GA4 event on click, via the
+// gtag() MonsterInsights (Google Analytics for WordPress) already puts on window — this is an
+// engagement signal (did anyone open the reel), not visitor identification.
 const initVideoModal = () => {
 	const modal = document.getElementById('video-modal');
 	const frame = document.getElementById('video-modal-frame');
@@ -483,6 +550,10 @@ const initVideoModal = () => {
 	document.addEventListener('click', (e) => {
 		const trigger = e.target.closest('.trailer-play');
 		if (!trigger) return;
+		if (trigger.dataset.track && typeof window.gtag === 'function' && trackingEnabled()) {
+			const label = trigger.dataset.label || trigger.dataset.title;
+			window.gtag('event', trigger.dataset.track, label ? { label } : undefined);
+		}
 		const url = trigger.dataset.embed;
 		title.textContent = trigger.dataset.title || '';
 		role.textContent = trigger.dataset.role || '';
@@ -507,7 +578,9 @@ document.addEventListener('DOMContentLoaded', () => {
 	initProjectTabs(); // before the loading screen lifts, so the hidden tab never flashes
 	initEmailReveal();
 	initVideoModal();
+	initAnalyticsClicks();
 	initHeroReel(); // starts the reel at page load, not after the loading screen
+	initReelEmbed();
 	// Initialize loading screen first
 	initLoadingScreen();
 });

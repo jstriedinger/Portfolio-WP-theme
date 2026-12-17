@@ -104,6 +104,12 @@ if ( !current_user_can('administrator') && wp_get_environment_type() === 'produc
 ```
 Both conditions matter: the admin check keeps Jose's own browsing out of heatmaps regardless of IP; the environment check (`WP_ENVIRONMENT_TYPE` in `wp-config.php`, set to `'local'` on this machine) keeps local/dev browsing from ever reaching the production Clarity project. Don't relax either without a reason — this is deliberate self-exclusion, not boilerplate.
 
+**Click events** go to GA4 via `gtag()` (already on `window` from the "Google Analytics for WordPress"/MonsterInsights plugin — no separate setup). Deliberately narrow: only interactions that aren't already answered by a page visit. "Did they reach the About page / the projects page / a given project's page" are plain pageview-by-path questions GA4 answers on its own, no event needed — so there's no tracking on "About me", "More projects", or a project card on `/proyectos`. Two mechanisms, both in `src/js/app.js`:
+- `initAnalyticsClicks()` — generic: any element with `data-track="<event name>"` (optionally `data-label="…"`, reported as the `label` event parameter) fires one event on click. Currently just the hero's "Download CV" and "View project"/"Read more" (which project gets immediate interest straight from the landing page) — since these unload the page immediately, it holds navigation for the event via `event_callback`/`event_timeout`, capped at 300ms either way, rather than firing-and-hoping.
+- `.trailer-play` buttons (reel + project trailers) fire their own event inside `initVideoModal()` instead (using `data-label` or, failing that, `data-title`, so most don't need a separate `data-label`) — `initAnalyticsClicks()` explicitly skips `.trailer-play` to avoid double-counting.
+
+Current event names: `reel_watch`, `project_trailer_click`, `project_view_click`, `cv_download_click`. A GA4 custom dimension (scope: Event, parameter `label`) needs registering once in GA4 Admin for the `label` value to be reportable/breakable-out by in the GA4 UI or Looker Studio — it's captured either way, but won't show as its own column until that's done.
+
 ### Legacy / unwired code
 
 Present in the repo but not reachable from current live markup — don't assume it's load-bearing, and don't be surprised it does nothing when triggered:

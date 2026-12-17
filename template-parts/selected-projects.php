@@ -70,7 +70,7 @@
 						</video>
 						<?php endif; ?>
 						<?php if ( $embed_url ) : ?>
-						<button type="button" class="trailer-play is-overlay is-flex is-align-items-center is-justify-content-center" data-embed="<?= esc_url( $embed_url ) ?>" data-title="<?= esc_attr( $project->post_title ) ?>" data-role="<?= esc_attr( $preview_role ) ?>"<?= $without_link ? '' : ' data-url="' . esc_url( $external_link ) . '"' ?> aria-label="Play <?= esc_attr( $project->post_title ) ?> trailer">
+						<button type="button" class="trailer-play is-overlay is-flex is-align-items-center is-justify-content-center" data-embed="<?= esc_url( $embed_url ) ?>" data-title="<?= esc_attr( $project->post_title ) ?>" data-role="<?= esc_attr( $preview_role ) ?>"<?= $without_link ? '' : ' data-url="' . esc_url( $external_link ) . '"' ?> data-track="project_trailer_click" aria-label="Play <?= esc_attr( $project->post_title ) ?> trailer">
 							<span class="icon is-large has-text-link"><i class="fa-solid fa-circle-play fa-4x" aria-hidden="true"></i></span>
 						</button>
 						<?php endif; ?>
@@ -119,7 +119,7 @@
 				<?php endif; ?>
 
 				<?php if ( ! $without_link ) : ?>
-				<a class="button is-link is-rounded is-small" href="<?= esc_url( $external_link ) ?>">
+				<a class="button is-link is-rounded is-small" href="<?= esc_url( $external_link ) ?>" data-track="project_view_click" data-label="<?= esc_attr( $project->post_title ) ?>">
 					<span>Read more</span>
 					<span class="icon"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
 				</a>

@@ -164,7 +164,7 @@
             "name": "reel_video",
             "aria-label": "",
             "type": "url",
-            "instructions": "A YouTube URL. When set, it plays muted and on loop in the hero's right-hand column instead of the Hero image above. Leave blank to show the Hero image.",
+            "instructions": "A YouTube URL. When set, the hero's right-hand column shows a silent ambient loop (the Reel loop field below) with a \"Watch reel\" button that opens this video, with sound, in the project-trailer modal. Leave blank to show the Hero image.",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -174,6 +174,33 @@
             },
             "default_value": "",
             "placeholder": ""
+        },
+        {
+            "key": "field_6a4d2e3f5a6b8",
+            "label": "Reel loop",
+            "name": "reel_loop",
+            "aria-label": "",
+            "type": "file",
+            "instructions": "A short, silent mp4 that loops behind the \"Watch reel\" button while Reel video above is set. Leave blank to show the page's featured image instead.",
+            "required": 0,
+            "conditional_logic": [
+                [
+                    {
+                        "field": "field_6a4d2e3f5a6b7",
+                        "operator": "!=empty"
+                    }
+                ]
+            ],
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "return_format": "url",
+            "library": "all",
+            "min_size": "",
+            "max_size": "",
+            "mime_types": "mp4"
         },
         {
             "key": "field_6c2b3c4d5e6f7",
