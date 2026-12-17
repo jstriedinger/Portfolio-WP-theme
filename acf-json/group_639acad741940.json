@@ -3,6 +3,40 @@
     "title": "Pag principal",
     "fields": [
         {
+            "key": "field_6b5e3f4a6b7c8",
+            "label": "Hero name",
+            "name": "hero_name",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "The big H1 at the top of the hero.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "Jose Rafael Striedinger",
+            "placeholder": ""
+        },
+        {
+            "key": "field_6b5e3f4a6b7c9",
+            "label": "Hero tagline",
+            "name": "hero_tagline",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "The line under the name.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "Gameplay engineer and designer.",
+            "placeholder": ""
+        },
+        {
             "key": "field_639acad7c16e0",
             "label": "cv",
             "name": "cv",
@@ -123,6 +157,52 @@
             "max_size": "",
             "mime_types": "",
             "preview_size": "medium"
+        },
+        {
+            "key": "field_6a4d2e3f5a6b7",
+            "label": "Reel video",
+            "name": "reel_video",
+            "aria-label": "",
+            "type": "url",
+            "instructions": "A YouTube URL. When set, it plays muted and on loop in the hero's right-hand column instead of the Hero image above. Leave blank to show the Hero image.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": ""
+        },
+        {
+            "key": "field_6c2b3c4d5e6f7",
+            "label": "Selected projects",
+            "name": "selected_projects",
+            "aria-label": "",
+            "type": "relationship",
+            "instructions": "Projects shown in the \"Selected work\" section, in the order picked here.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "post_type": [
+                "project"
+            ],
+            "post_status": [
+                "publish"
+            ],
+            "taxonomy": [],
+            "filters": [
+                "search"
+            ],
+            "elements": [],
+            "min": "",
+            "max": "",
+            "return_format": "object"
         }
     ],
     "location": [

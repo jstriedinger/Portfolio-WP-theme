@@ -357,6 +357,40 @@ function jrsp_parse_video_url( $url ) {
     );
 }
 
+// Finds whichever published page has the "All Projects" template (page-templates/projects-template.php)
+// assigned in wp-admin, so the "More projects" button (selected-projects.php) doesn't need its URL
+// hardcoded or kept in sync by hand. Falls back to /projects if no page has the template yet.
+function jrsp_get_projects_page_url() {
+	static $url = null;
+
+	if ( null === $url ) {
+		$pages = get_posts( array(
+			'post_type'      => 'page',
+			'post_status'    => 'publish',
+			'posts_per_page' => 1,
+			'meta_key'       => '_wp_page_template',
+			'meta_value'     => 'page-templates/projects-template.php',
+		) );
+
+		$url = $pages ? get_permalink( $pages[0] ) : home_url( '/projects' );
+	}
+
+	return $url;
+}
+
+// Reads the About page's `contact_email` ACF field (acf-json/group_6a0b1c2d3e4f5.json, page ID 9)
+// from wherever it's needed — avoids hardcoding the address or duplicating the field elsewhere.
+function jrsp_get_contact_email() {
+	static $email = null;
+
+	if ( null === $email ) {
+		$about_page = get_page_by_path( 'about-me' );
+		$email      = $about_page ? get_field( 'contact_email', $about_page->ID ) : '';
+	}
+
+	return $email;
+}
+
 // Projects Showcase Shortcode
 function projects_showcase_shortcode( $atts ) {
 	$atts = shortcode_atts( array(
@@ -381,6 +415,45 @@ function projects_showcase_shortcode( $atts ) {
 	return ob_get_clean();
 }
 add_shortcode( 'projects_showcase', 'projects_showcase_shortcode' );
+
+// Selected Projects Shortcode — front-page-only, curated list + order from the
+// front page's ACF `selected_projects` relationship field (return_format: object).
+function selected_projects_shortcode( $atts ) {
+	$projects = get_field( 'selected_projects', get_queried_object_id() );
+
+	if ( empty( $projects ) ) {
+		return '';
+	}
+
+	ob_start();
+	include get_template_directory() . '/template-parts/selected-projects.php';
+	return ob_get_clean();
+}
+add_shortcode( 'selected_projects', 'selected_projects_shortcode' );
+
+// All Projects Shortcode — every published project, in the same manual drag-order
+// (menu_order, via the Post Types Order plugin) used for single-project prev/next.
+// Used by page-projects.php (/projects).
+function all_projects_shortcode( $atts ) {
+	$projects = get_posts( array(
+		'post_type'      => 'project',
+		'posts_per_page' => -1,
+		'post_status'    => 'publish',
+		'orderby'        => 'menu_order',
+		'order'          => 'ASC',
+	) );
+
+	if ( empty( $projects ) ) {
+		ob_start();
+		include get_template_directory() . '/template-parts/projects-empty.php';
+		return ob_get_clean();
+	}
+
+	ob_start();
+	include get_template_directory() . '/template-parts/projects-all.php';
+	return ob_get_clean();
+}
+add_shortcode( 'all_projects', 'all_projects_shortcode' );
 
 
 

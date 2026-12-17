@@ -59,6 +59,46 @@
                     "new_lines": ""
                 },
                 {
+                    "key": "field_6c1a2b3c4d5e1",
+                    "label": "Preview subtitle",
+                    "name": "preview_subtitle",
+                    "aria-label": "",
+                    "type": "text",
+                    "instructions": "One-line genre/tagline shown on the front page's selected-project rows (e.g. \"Co-op 3D networked action adventure\").",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "default_value": "",
+                    "maxlength": "",
+                    "placeholder": "",
+                    "prepend": "",
+                    "append": ""
+                },
+                {
+                    "key": "field_6c1a2b3c4d5e4",
+                    "label": "Preview body",
+                    "name": "preview_body",
+                    "aria-label": "",
+                    "type": "wysiwyg",
+                    "instructions": "Description and bullet list shown on the front page's selected-project rows.",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "default_value": "",
+                    "tabs": "all",
+                    "toolbar": "basic",
+                    "media_upload": 0,
+                    "delay": 0
+                },
+                {
                     "key": "field_67d8cdf2e5d7f",
                     "label": "Preview video",
                     "name": "preview_video",
@@ -107,6 +147,51 @@
                     "placeholder": ""
                 },
                 {
+                    "key": "field_6c1a2b3c4d5e2",
+                    "label": "Extra tags",
+                    "name": "preview_tags",
+                    "aria-label": "",
+                    "type": "repeater",
+                    "instructions": "Freeform pills shown next to the role/tech on the front page's selected-project rows (e.g. platform, team size).",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "layout": "table",
+                    "pagination": 0,
+                    "min": 0,
+                    "max": 0,
+                    "collapsed": "",
+                    "button_label": "Add tag",
+                    "rows_per_page": 20,
+                    "sub_fields": [
+                        {
+                            "key": "field_6c1a2b3c4d5e3",
+                            "label": "Tag",
+                            "name": "tag",
+                            "aria-label": "",
+                            "type": "text",
+                            "instructions": "",
+                            "required": 0,
+                            "conditional_logic": 0,
+                            "wrapper": {
+                                "width": "",
+                                "class": "",
+                                "id": ""
+                            },
+                            "default_value": "",
+                            "maxlength": "",
+                            "placeholder": "e.g. PC, Team 60+",
+                            "prepend": "",
+                            "append": "",
+                            "parent_repeater": "field_6c1a2b3c4d5e2"
+                        }
+                    ]
+                },
+                {
                     "key": "field_6862d699a308b",
                     "label": "External link",
                     "name": "external_link",
@@ -148,8 +233,8 @@
                     "label": "Accolades",
                     "name": "preview_accolades",
                     "aria-label": "",
-                    "type": "gallery",
-                    "instructions": "Award / grant badges (e.g. Epic MegaGrants). Shown in a row above the title on featured cards. Use transparent PNGs or SVGs; set each image's alt text in the media library.",
+                    "type": "repeater",
+                    "instructions": "Award / grant badges (e.g. Epic MegaGrants). The image shows in a row above the title on featured cards and on the project page. The text additionally shows as a glowing award badge on the front page's selected-project rows, before the description.",
                     "required": 0,
                     "conditional_logic": 0,
                     "wrapper": {
@@ -157,19 +242,62 @@
                         "class": "",
                         "id": ""
                     },
-                    "return_format": "array",
-                    "library": "all",
-                    "min": "",
-                    "max": "",
-                    "min_width": "",
-                    "min_height": "",
-                    "min_size": "",
-                    "max_width": "",
-                    "max_height": "",
-                    "max_size": "",
-                    "mime_types": "png,svg,webp",
-                    "insert": "append",
-                    "preview_size": "medium"
+                    "layout": "table",
+                    "pagination": 0,
+                    "min": 0,
+                    "max": 0,
+                    "collapsed": "",
+                    "button_label": "Add accolade",
+                    "rows_per_page": 20,
+                    "sub_fields": [
+                        {
+                            "key": "field_6d3e4f5a6b7c1",
+                            "label": "Image",
+                            "name": "image",
+                            "aria-label": "",
+                            "type": "image",
+                            "instructions": "Transparent PNG or SVG.",
+                            "required": 0,
+                            "conditional_logic": 0,
+                            "wrapper": {
+                                "width": "",
+                                "class": "",
+                                "id": ""
+                            },
+                            "return_format": "array",
+                            "library": "all",
+                            "min_width": "",
+                            "min_height": "",
+                            "min_size": "",
+                            "max_width": "",
+                            "max_height": "",
+                            "max_size": "",
+                            "mime_types": "png,svg,webp",
+                            "preview_size": "medium",
+                            "parent_repeater": "field_68c1a0b2d4e51"
+                        },
+                        {
+                            "key": "field_6d3e4f5a6b7c2",
+                            "label": "Text",
+                            "name": "text",
+                            "aria-label": "",
+                            "type": "text",
+                            "instructions": "e.g. \"Mejor videojuego — Premios Principe de los Paramos 2025\". Shown in the glowing award badge on selected-project rows.",
+                            "required": 0,
+                            "conditional_logic": 0,
+                            "wrapper": {
+                                "width": "",
+                                "class": "",
+                                "id": ""
+                            },
+                            "default_value": "",
+                            "maxlength": "",
+                            "placeholder": "",
+                            "prepend": "",
+                            "append": "",
+                            "parent_repeater": "field_68c1a0b2d4e51"
+                        }
+                    ]
                 }
             ]
         },

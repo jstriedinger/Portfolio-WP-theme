@@ -8,7 +8,7 @@ gsap.set( '#projects-grid > *', { autoAlpha: 0 } )
 
 // Front-page hero intro: start hidden so nothing flashes once the loading overlay fades.
 const heroReducedMotion = window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches
-const heroTextTargets = '.home .intro .title, .home .intro .subtitle, .home .intro .buttons > *'
+const heroTextTargets = '.home .intro .title, .home .intro .subtitle, .home .intro .hero-intro, .home .intro .buttons > *'
 if ( ! heroReducedMotion ) {
 	gsap.set( [ heroTextTargets, '.home .intro-video', '.home .intro-image', '.home .navbar .navbar-item' ], { autoAlpha: 0 } )
 }
@@ -437,6 +437,7 @@ const initHeroIntro = () => {
 			{ autoAlpha: 0, x: -32, clipPath: 'inset(-10% 100% -10% 0)' },
 			{ autoAlpha: 1, x: 0, clipPath: 'inset(-10% -2% -10% 0)', duration: 1.3, ease: 'power2.out', clearProps: 'clipPath' }, 0.3 )
 		.fromTo( '.home .intro .subtitle', { autoAlpha: 0, x: -24 }, { autoAlpha: 1, x: 0, duration: 1 }, 0.6 )
+		.fromTo( '.home .intro .hero-intro', { autoAlpha: 0, x: -24 }, { autoAlpha: 1, x: 0, duration: 1 }, 0.7 )
 		.fromTo( '.home .intro .buttons > *', { autoAlpha: 0, x: -16 }, { autoAlpha: 1, x: 0, duration: 0.8, stagger: 0.1 }, 0.8 )
 }
 

@@ -54,8 +54,11 @@ $has_tabs = count( $disciplines ) > 1;
 					</a>
 					<?php if ( ! empty( $accolades ) ) : ?>
 					<div class="showcase-accolades is-flex is-align-items-center is-flex-wrap-wrap is-gap-2">
-						<?php foreach ( $accolades as $accolade ) : ?>
-						<img src="<?php echo esc_url( $accolade['url'] ); ?>" alt="<?php echo esc_attr( $accolade['alt'] ?: $accolade['title'] ); ?>" width="<?php echo (int) $accolade['width']; ?>" height="<?php echo (int) $accolade['height']; ?>" data-no-lazy="1">
+						<?php foreach ( $accolades as $accolade ) :
+							$award_image = $accolade['image'] ?? null;
+							if ( ! $award_image ) continue;
+						?>
+						<img src="<?php echo esc_url( $award_image['url'] ); ?>" alt="<?php echo esc_attr( $award_image['alt'] ?: $award_image['title'] ); ?>" width="<?php echo (int) $award_image['width']; ?>" height="<?php echo (int) $award_image['height']; ?>" data-no-lazy="1">
 						<?php endforeach; ?>
 					</div>
 					<?php endif; ?>

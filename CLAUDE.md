@@ -2,6 +2,10 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## Project
+
+Jose Striedinger's personal portfolio site — a custom WordPress theme. Its main job is supporting his job search: showcasing engineering/design project work and giving recruiters/hiring managers a page to land on. Tracking (Microsoft Clarity) and job-specific landing pages exist for that reason — when in doubt about a feature's purpose, "does this help an application land a callback" is the lens.
+
 ## Commands
 
 ```bash
@@ -12,9 +16,24 @@ npm run scss   # Standalone SCSS watch (rarely needed — webpack dev covers thi
 
 No manual refresh needed during dev — BrowserSync auto-reloads on any `.php` file change.
 
+Deploy: `.github/workflows/deploy.yml`, manual `workflow_dispatch` only (does **not** run on push) — `gh workflow run deploy.yml --ref master` to ship `master` to Hostinger via rsync after a push.
+
 ## Architecture
 
-This is a custom WordPress theme. There is no separate plugin — all shortcodes, AJAX handlers, and enqueue logic live in `functions.php`.
+Custom WordPress theme, no separate plugin — all shortcodes, AJAX handlers, and enqueue logic live in `functions.php`.
+
+### Folder map
+
+- `functions.php` — shortcodes, AJAX, enqueue, theme setup. The only PHP logic hub; no plugin.
+- `header.php` / `footer.php` — site chrome, loading overlay, Clarity tracking tag (gated — see Tracking below)
+- `front-page.php`, `page.php`, `page-about-me.php`, `single.php`, `single-project.php`, `404.php`, `index.php` — WP template hierarchy entries
+- `page-templates/` — selectable page templates (`blog-template.php`, `projects-template.php`)
+- `template-parts/` — included partials: `projects-bento.php`, `projects-list.php`, `projects-all.php`, `projects-showcase.php`, `projects-empty.php`, `selected-projects.php`, `blog-posts.php`, `video-modal.php`
+- `inc/class-bulma-nav-walker.php` — custom `Walker_Nav_Menu` so wp_nav_menu output matches Bulma's `navbar-item`/`navbar-dropdown` markup
+- `acf-json/` — ACF field group definitions, version-controlled (sync in wp-admin if it drifts from the DB)
+- `src/js/app.js` — single JS entry (see JS section below)
+- `src/sass/` — SCSS source (see SCSS section below)
+- `assets/` — **build output only** (`js/main.js`, `main.css`, `webfonts/`). Never hand-edit; `npm run dev`/`prod` regenerates it and wipes it first.
 
 ### Build pipeline
 
@@ -31,41 +50,132 @@ Filtered by WordPress tags (not categories). All metadata comes from ACF (`get_f
 **`preview` group** (drives the front-page project cards):
 - `preview_video` — mp4 URL; plays on hover (`has-video`) or auto-plays (`video_only`)
 - `preview_role`, `preview_tech` — row text; `preview_tech` is a multi-select of devicon slugs (`unity-plain`, `unrealengine-original`, `javascript-plain`, `php-plain`)
-- `preview_accolades` — gallery of award badges, shown beside the title on the front-page rows and above it on the project page
+- `preview_accolades` — repeater of `{image, text}`. The image shows beside the title on the front-page `[projects_grid]` rows and above it on the project page (as before); the text additionally renders as a glowing award badge on `[selected_projects]` rows (see below) — an entry with no text just skips that badge
 - `external_link` — overrides the card `<a>` href
 - `without_link` — renders card with no anchor at all
+- `preview_subtitle` (text), `preview_body` (wysiwyg), `preview_tags` (repeater of freeform text) — used only by the `[selected_projects]` rows (see below), not by `[projects_grid]`/`[projects_grid_small]`
 
-**Single project page** (`single-project.php`) fields: `summary`, `links` (repeater of platform URLs — Steam/Epic/itch.io detected by URL string), `video_trailer` (oEmbed), `gif_preview`.
+**Single project page** (`single-project.php`) fields: `summary`, `links` (repeater of platform URLs — Steam/Epic/itch.io detected by URL string), `video_trailer` (oEmbed), `gif_preview`, `page_sections` (repeater of `{section_id, label}` — drives the "On this page" sidebar nav).
+
+**Discipline tabs** (single-project.php): not an ACF field — `parse_blocks(post_content)` scans for top-level `core/group` blocks whose HTML anchor is `engineering` or `design`. Two matches → Bulma `.tabs` bar, JS shows one panel at a time; one or none → plain content, no tabs.
+
+**Prev/next project**: ordered by `menu_order` (via the Post Types Order plugin's manual drag-order in wp-admin), **not** publish date — don't "fix" this to `date`/`DESC` without checking that's actually wanted.
+
+**Front page** (`front-page.php`) ACF fields: `reel_preview` (hero background video) or `hero_image` when the `hero_use_image` switch is on, `cv` (download link), `hero_intro`, `hero_name`, `hero_tagline`. `reel_video` (a YouTube URL) is independent of the `hero_use_image` switch and takes priority over both when set: it renders as a muted, looping, autoplaying embed in the hero's right-hand column in place of `hero_image`. `jrsp_parse_video_url()` (`functions.php`, also used by the trailer embed on `[projects_grid]` rows and by `[selected_projects]`) extracts the video ID; the autoplay/mute/loop query params are built onto the embed URL by hand since ACF's oEmbed field can't carry them. `selected_projects` (relationship, `project` posts) drives the "Selected work" section below — see `[selected_projects]`.
 
 ### Front-page project grids
 
-`[projects_grid]` renders `template-parts/projects-bento.php`: a list of plain rows (`.showcase-row`): media left (links to the project, plays the preview video while the row is hovered), text right (title + award badges, role · tech, `preview_desc`, "View project" button); the row itself is not a link. `[projects_grid_small]` renders `template-parts/projects-list.php` ("More projects", Bulma `.columns`). Both are server-rendered; there is no JS layout.
+`[selected_projects]` (reads the *current* page's `selected_projects` ACF relationship field via `get_queried_object_id()`, no shortcode attributes — meant to be reused on more than just the front page, though that field is currently only registered on the front page's ACF group) renders `template-parts/selected-projects.php`: curated projects in the picked order, one full-width row per project — title, then one line of role/tech/`preview_tags` text ("|"-separated, role bold+italic, rest plain — deliberately not pills, which would read the same as the button below), then any `preview_accolades` with a Text value as glowing award badges (`.award-badge` — a pure-CSS rotating `conic-gradient` ring in gold tones, `@property --glow-angle` animated, no JS, no separate blur/glow layer; a deliberate exception to the "no gradients/glows" rule below, scoped to this one element only), then the rich-text `preview_body` (paragraph + bullets), then a "Read more" button. `preview_accolades` with an Image also overlay the media's bottom-left corner (`.showcase-media-awards`, desktop-only, flex row capped at 150px/image, shrinks to fit rather than wrapping — note these images sit inside `.showcase-media`, so they need `position: static` to escape that container's `img { position: absolute; inset: 0; }` rule, which otherwise takes them out of flow and collapses them). The whole block always ends with a "More projects" button whose href is `jrsp_get_projects_page_url()` (`functions.php`) — it finds whichever published page has the "All Projects" template assigned (see below) rather than a hardcoded `/projects`, falling back to `/projects` if no page has that template yet — this is why the front page's old `[projects_grid_small tag="other"]` call below it was removed, to avoid two "more projects" prompts stacked. Shares the `.projects-rows` media markup (image + optional hover video + optional trailer play button) with `[projects_grid]` so the same JS/CSS apply. `[projects_grid]` (tag-driven, not curated) renders `template-parts/projects-bento.php`: the same row shape but with `preview_desc` (one short paragraph, no bullets) and a "View project" button instead. `[projects_grid_small]` renders `template-parts/projects-list.php` ("More projects", Bulma `.columns`) — still available as a shortcode, just no longer called from the front page. `[projects_showcase]` renders `template-parts/projects-showcase.php` (used on the About page), pulling posts tagged `featured`; falls back to `template-parts/projects-empty.php` if none. All server-rendered; there is no JS layout.
 
-### JS initialisation flow (`src/js/app.js`)
+### /projects page
 
-1. `DOMContentLoaded` → `initLoadingScreen()`
-2. Loading screen waits for all `<img>` to load (5s safety timeout)
-3. GSAP fades out loading overlay, then calls `startMainAnimations()`
-4. `startMainAnimations()` runs the entrance animations (`initHeroIntro()` on the front page), then calls `initVideoHover()`, the reel helpers and the project-page sidebar helpers
-5. `initProjectTabs()` (single-project Engineering / Design tabs) and `initEmailReveal()` (About page email button) run on `DOMContentLoaded`
-
-### SCSS structure
-
-- `src/sass/index.scss` — main entry; imports Bulma selectively, Font Awesome, Google Fonts, then local partials
-- `src/sass/_variables.scss` — palette, Bulma overrides
-- `src/sass/_tipography.scss` — custom font faces (Canela, LDW)
-- `src/sass/_elements.scss` — component styles
-- `src/sass/_base.scss` — base/reset overrides
-- `src/sass/_theme-dark.scss` — the dark theme (site-wide default; opt a page out with `body.theme-light`). Tokens at the top: background, sand accent, grain strength. Imported last so it wins the cascade
+`page-templates/projects-template.php` ("All Projects" — selectable in wp-admin > Page Attributes > Template, same pattern as `blog-template.php`; pick it for whatever page is meant to be `/projects`) is deliberately minimal: page title, a one-line "Interested? Contact me at …" prompt (only shown if `jrsp_get_contact_email()` — the About page's `contact_email` ACF field, read from wherever it's needed rather than duplicated — returns something; the address is run through core's `antispambot()`, not hardcoded or linked, so it still displays normally but isn't plain-text in the HTML source for scrapers), the page's own editor content if any, then `[all_projects]`. That shortcode queries *every* published `project` post (no tag filter) in menu_order (the same manual drag-order used for single-project prev/next — not date, to match the rest of the site treating project order as curated) and renders `template-parts/projects-all.php`: simple 3-up Bulma `.columns` cards — media only (image, or its hover-preview video) is a link, title and the `.selected-project-tags` role/tech/tags line (same treatment and CSS as `[selected_projects]`, shared rather than duplicated) are plain text. No description, accolades or button — intentionally the simplest card on the site.
 
 ### Shortcodes
 
-| Shortcode | Key attributes |
-|---|---|
-| `[projects_grid]` | `tag`, `posts_per_page` |
-| `[projects_grid_small]` | `tag`, `posts_per_page` |
-| `[blog_posts]` | `posts_per_page`, `orderby`, `order`, `category` |
+| Shortcode | Key attributes | Renders |
+|---|---|---|
+| `[projects_grid]` | `tag`, `posts_per_page` | `template-parts/projects-bento.php` |
+| `[projects_grid_small]` | `tag`, `posts_per_page` | `template-parts/projects-list.php` |
+| `[selected_projects]` | none (reads current page's `selected_projects` ACF field) | `template-parts/selected-projects.php` |
+| `[all_projects]` | none (every published project, menu_order) | `template-parts/projects-all.php` |
+| `[projects_showcase]` | `posts_per_page` (fixed to `tag=featured`) | `template-parts/projects-showcase.php` |
+| `[blog_posts]` | `posts_per_page`, `orderby`, `order`, `category` | `template-parts/blog-posts.php` |
+
+**Rule for new shortcodes**: the function only queries data and `include`s a `template-parts/*.php` file — no markup/logic inline in `functions.php`.
 
 ### AJAX
 
-`get_projects` action (used by legacy JS grid, still wired up) — nonce-protected, accepts `category` (tag slug or `0` for all).
+`get_projects` action (`wp_ajax_get_projects` / `wp_ajax_nopriv_get_projects`) — nonce-protected, accepts `category` (tag slug or `0` for all). Used by a legacy JS grid, still wired up.
+
+### Tracking
+
+`header.php` injects the Microsoft Clarity tag, gated by:
+```php
+if ( !current_user_can('administrator') && wp_get_environment_type() === 'production' ) { ... }
+```
+Both conditions matter: the admin check keeps Jose's own browsing out of heatmaps regardless of IP; the environment check (`WP_ENVIRONMENT_TYPE` in `wp-config.php`, set to `'local'` on this machine) keeps local/dev browsing from ever reaching the production Clarity project. Don't relax either without a reason — this is deliberate self-exclusion, not boilerplate.
+
+### Legacy / unwired code
+
+Present in the repo but not reachable from current live markup — don't assume it's load-bearing, and don't be surprised it does nothing when triggered:
+- `initReelModal()` / `initReelVideo()` in `app.js` — no `.reel-box` element exists in any template anymore.
+- The old `getProjects()` AJAX fetch + `#projects-grid` rendering path in `app.js`, and the `get_projects` AJAX action itself — superseded by the server-rendered shortcodes, kept wired for now.
+- `src/sass/_elements.scss` — comment-only, no actual rules (stripped when the front page was rewritten; re-add per-selector with Bulma first if a template needing it comes back).
+
+## JS architecture (`src/js/app.js`)
+
+Single entry file, no bundler code-splitting — small `initXxx()` functions, each guarded by an early-return if its target element isn't on the page (`if (!el) return`), called from one of two places:
+
+- **`DOMContentLoaded`**: `initProjectTabs()`, `initEmailReveal()`, `initVideoModal()`, `initHeroReel()`, `initLoadingScreen()` — things that must exist/run before the loading screen lifts (e.g. the active tab must be set before its panel could flash unstyled).
+- **`startMainAnimations()`** (called once the loading screen fades): `initHeroIntro()`, the bottom-up/whole-section reveal timelines, then `initVideoHover()`, `initReelModal()`, `initReelVideo()`, `initSidebarSticky()`, `initSectionScrollSpy()`.
+
+### Animation conventions (GSAP)
+
+- **`autoAlpha`, not `opacity`** for show/hide tweens — it also toggles `visibility`, so a hidden element doesn't intercept clicks/taps.
+- **Pre-hide with `gsap.set(..., {autoAlpha: 0})` at module load**, before any animation runs, so nothing flashes visible while the loading overlay is still up (see the top of `app.js`).
+- **Easing**: `power2.out` / `power3.out` almost everywhere — a soft deceleration, nothing bouncy or elastic. Matches the CSS-side hover easing (`cubic-bezier(0.22, 0.61, 0.36, 1)` on media hover-scale in `index.scss`) — if a new GSAP tween needs a feel to match CSS transitions already on the page, reach for one of these two first rather than picking a new curve.
+- **Distances are short and durations modest** — intro slides move 8–32px, durations 0.8–2s, nothing longer. The hero intro's own comment states the rule: "kept subtle — short distances, one soft ease."
+- **Stagger** for any group reveal (nav items, hero buttons, grid cards): `stagger: 0.06`–`0.2` depending on how many items.
+- **`prefers-reduced-motion` is checked once** (`heroReducedMotion`) and respected by skipping the hero intro outright, not by shortening it.
+- **No GSAP ScrollTrigger** — scroll-driven behavior (`initSidebarSticky`, `initSectionScrollSpy`) is hand-rolled with plain `scroll`/`resize` listeners and `IntersectionObserver`, not a GSAP plugin. Keep new scroll-tied behavior consistent with that (don't introduce ScrollTrigger for one feature only).
+- **One shared timeline (`tl`) plus one-off timelines**: `startMainAnimations` reuses the top-level `tl` for the page's reveal sequence (and clears it first to avoid duplicates on re-entry); `initHeroIntro`, `initLoadingScreen`, etc. build their own local `gsap.timeline()` for a self-contained sequence. Use a local timeline for anything that isn't part of the main page-reveal sequence.
+
+## SCSS structure
+
+- `src/sass/index.scss` — main entry. Palette variables, Bulma `@forward` list (see Bulma section below), Font Awesome, then local partials, then the light-theme `html{}` CSS-variable block, then component styles (showcase cards, loading screen, project sidebar), then `@import "theme-dark"` last so it wins the cascade.
+- `src/sass/_theme-dark.scss` — the dark theme, **site-wide default**. Opt a template out with `body.theme-light` (`body:not(.theme-light)` selector, chosen to match a `(0,1,1)` specificity it needs to beat the light rules without `!important`). Tokens at the top: navy background scale, sand accent, grain strength.
+- `src/sass/_tipography.scss` — custom font faces (Canela, LDW)
+- `src/sass/_elements.scss` — component styles
+- `src/sass/_base.scss` — base/reset overrides
+- ~~`src/sass/_variables.scss`~~ — dead, not imported anywhere (the file itself says so: "This file is now unused — all variables moved to index.scss"). Safe to delete; don't add to it.
+
+## Aesthetic direction
+
+The dark theme (`_theme-dark.scss`) is the real default look, not an alternate mode:
+
+- **Palette**: navy ground (`$dk-bg-0: #0b1124`, raised/card surfaces one and two steps lighter), warm sand accent (`$dk-accent: #e8dcc8`) used sparingly — primary buttons, links, active tab, hover underlines.
+- **No gradients or glows on UI chrome** — stated explicitly in the code: "Solid only: no gradients or glows (that blue-violet look reads as AI-made)." The one exception is the hero's background grain blob, which *is* a blurred radial-gradient shape — that's deliberate texture, not UI chrome.
+- **Grain**, not flat color, for the hero/background texture (`$dk-grain`, `grain-blob` mixin) — subtle, not a stylistic centerpiece.
+- **Typography**: Canela for display/headings (hero name, loading text, nav brand), Open Sans for body text (`$family-primary` override in the Bulma utilities forward).
+- **Light variant exists but is the exception** (`body.theme-light`, bone-white ground) — don't design a new page against the light palette unless it already opts out.
+- When building anything new (a landing page, a new section), match this: solid navy/sand, restrained motion (see GSAP conventions above), no AI-generic gradient/glow/badge-chip look.
+
+## Bulma
+
+Bulma ships far more than this theme uses — a class existing in Bulma's docs does not mean it's styled here. **Source of truth is the `@forward "bulma/...` list in `src/sass/index.scss`** — re-check it before trusting this table if the theme has moved on since this was last updated.
+
+### Active (forwarded, safe to use right now)
+
+- **utilities** — full variable/mixin layer (`mixins.desktop`, `mixins.tablet`, `mixins.widescreen`, etc.), with local overrides (`$family-primary`, `$link`)
+- **base/** — resets, generic tag styling, skeleton, animations
+- **layout/_index** → **container, footer, hero, level, media, section** all at once (`$container-max-width: 1600px` override)
+- **helpers/_index** → **all** helper categories: spacing (`p-*`/`m-*`/`gap-*`), typography (`has-text-*`, `is-size-*`), color, border, float, gap, overflow, position, aspect-ratio (`.is-aspect-ratio-16by9`, `-3by4`, `-1by1`, etc.). Reach here first for any one-off layout tweak.
+- **flex properties** (`helpers/flexbox.scss`): `is-justify-content-*`, `is-align-items-*`, `is-align-content-*`, `is-align-self-*`, `is-flex-direction-*`, `is-flex-wrap-*`, `is-flex-grow-0..5`, `is-flex-shrink-0..5`. These only set the flex *property*, not `display: flex` — the element needs `.is-flex`/`.is-flex-*` (below) or another rule making it a flex container first.
+- **display toggle** (lives in `helpers/visibility.scss`, **not** a `display.scss`/`flexbox.scss` — grep the whole `helpers/` folder, not a filename guess): `is-block`, `is-flex`, `is-inline`, `is-inline-block`, `is-inline-flex`, `is-grid`, plus `is-hidden`. **All carry full responsive suffixes**: `-mobile`, `-tablet`, `-tablet-only`, `-touch`, `-desktop`, `-desktop-only`, `-widescreen`, `-widescreen-only`, `-fullhd` (e.g. `is-flex-desktop` sets `display:flex` only from the desktop breakpoint up).
+- **elements**: `title`, `content`, `button`, `box` (`$box-padding: 1.2rem`), `tag` — individually forwarded
+- **components**: `navbar`, `tabs` (single-project Engineering/Design tabs), `modal` (front-page trailer modal)
+- **grid**: `columns` (classic flexbox `.columns`/`.column`) and `grid` (real CSS Grid: `.grid`/`.cell` + `is-col-span-N[-breakpoint]`/`is-row-span-N[-breakpoint]` — use for any bento/masonry/span-based layout instead of inventing `--span` custom properties)
+- **themes** — light/dark CSS custom property scaffolding (`--bulma-*` tokens)
+
+### NOT active — using these classes does nothing until forwarded
+
+- **components**: `panel`, `breadcrumb`, `card`, `dropdown` (navbar's own dropdown styling is part of `navbar`), `menu`, `message`, `pagination`
+- **elements**: `image`, `block`, `delete`, `icon` (standalone — but `.icon` sizing *inside* `.button` still works, defined in `button.scss` itself), `loader`, `notification`, `progress`, `table`
+- **form/_index** — no form components forwarded at all (input, textarea, select, checkbox/radio, file, tools)
+
+If a task needs one of these: add the matching `@forward "bulma/sass/elements/X";` or `@forward "bulma/sass/components/X";` line in `index.scss` (with a `with (...)` block if a variable needs overriding), following the existing pattern. **Don't hand-roll a replacement and don't assume the class already does something** — and update this list when you do.
+
+### Quick task → tool map
+
+- Horizontal icon/button row, vertically aligned → `.buttons` or `.level`/`.level-item` (both active)
+- Circular icon-only button → `.button.is-rounded` + `.icon` child, fixed to a square box with `margin:0 !important` on the icon (see `_theme-dark.scss`) — Bulma's own padding math makes a bare icon-only button oval otherwise
+- Bento/spanning grid → `.grid` + `.cell.is-col-span-N-widescreen` (see `projects_grid_masonry_shortcode` in `functions.php`)
+- Card/panel background → `.box` (active) — its background reads `--bulma-scheme-main` (repointed to the page background), so it needs an explicit `--bulma-box-background-color` to stay visible as a distinct surface; its default dark-mode shadow is killed with `box-shadow: none !important` (Bulma's own dark theme gives it a white glow by design — reads as a mismatched halo on this palette)
+- Responsive multi-column layout → `.columns`/`.column` (classic) for simple splits; `.grid`/`.cell` for anything needing per-item spans
+- Fixed aspect-ratio media box → helpers/aspect-ratio (`.is-aspect-ratio-16by9`, `-4by3`, etc.) before reaching for manual `aspect-ratio:`
+
+### Gotchas
+
+- **A Bulma component often re-declares its own `--bulma-*` CSS variable locally** (e.g. `.box { --bulma-box-shadow: ...; }` in `elements/box.scss`), at higher specificity than a theme-wide `html { --bulma-box-shadow: ... }` override — `.box` (0-1-0) beats `html` (0-0-1) regardless of source order. Fix: nest the override under the same block targeting the component directly (`html { .box { ... } }` → `html .box`, 0-2-0), or set the real CSS property instead of the variable.
+- **Don't assume a helper is missing because its "obvious" filename doesn't have it.** The display toggles (`is-flex`, `is-block`, etc.) live in `helpers/visibility.scss`, not `flexbox.scss` or a `display.scss`. Before writing custom CSS to replace a suspected-missing Bulma helper, grep the vendor source directly (`grep -rn "is-flex\b" node_modules/bulma/sass/helpers/`) and check for breakpoint-suffixed siblings — most helpers in this Bulma version have `-mobile/-tablet/-desktop/-widescreen/-fullhd` variants.

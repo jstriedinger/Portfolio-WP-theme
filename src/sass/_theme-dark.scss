@@ -54,6 +54,22 @@ $dk-radius-sm: 6px;
 $dk-radius-md: 14px;
 $dk-radius-lg: 24px;
 
+// Award badge (template-parts/selected-projects.php): a lightweight CSS-only rotating
+// conic-gradient ring, no JS — ported from a JS "glow button" reference down to just an
+// animated angle + one masked pseudo-element. Deliberate exception to "no gradients/glows
+// on UI chrome": this one badge is meant to stand out as an award, everything else stays flat.
+@property --glow-angle {
+	syntax: "<angle>";
+	initial-value: 0deg;
+	inherits: false;
+}
+
+@keyframes glow-rotate {
+	to {
+		--glow-angle: 360deg;
+	}
+}
+
 // ------------------------------------------------------------
 // Canvas — html needs its own rule: index.scss/_base.scss paint it with the light bg,
 // and body's background only propagates to the canvas when html has none.
@@ -532,6 +548,21 @@ body:not(.theme-light) {
 		@include fade-to-ground;
 	}
 
+	// Hero, reel-video variant (front-page.php: ACF `reel_video`, a muted/looping YouTube embed
+	// in the same column as .intro-image, shown instead of it when set). Same card radius + shadow
+	// as the single-project trailer embed (.project-feature-thing .embed-container).
+	.intro-reel-video {
+		border-radius: $dk-radius-lg;
+		box-shadow: 0 24px 48px -20px rgba(0, 0, 0, 0.7);
+
+		iframe {
+			display: block;
+			width: 100%;
+			height: 100%;
+			border: 0;
+		}
+	}
+
 	// Section headings — artifact's `.sh h2::after`: short bar under the title
 	// instead of the light theme's full-width hairline.
 	.section-title {
@@ -550,14 +581,50 @@ body:not(.theme-light) {
 		}
 	}
 
-	// Selected work rows (template-parts/projects-bento.php). Each row is a plain Bulma .columns row: media
-	// on the left (links to the project, plays the preview video while the row is hovered), text on
-	// the right. The row itself is not a link, so the only hover effect is the media's.
+	// Selected work rows (template-parts/projects-bento.php and template-parts/selected-projects.php
+	// share this wrapper class). Each row is a plain Bulma .columns row: media on the left (links to
+	// the project, plays the preview video while the row is hovered), text on the right. The row
+	// itself is not a link, so the only hover effect is the media's.
 	.projects-rows {
 		.showcase-media {
 			border-radius: $dk-radius-md;
 			background: transparent;
 			clip-path: inset(0 round #{$dk-radius-md}); // keeps scaled image/video inside the radius
+		}
+
+		// Alternating media left/right (selected-projects.php, .is-media-right on odd rows), desktop
+		// only — Bulma's flex-direction helper has no responsive variant to reach for instead.
+		@include mixins.desktop {
+			.columns.is-media-right {
+				flex-direction: row-reverse;
+			}
+		}
+
+		// Accolade images (selected-projects.php only; bento rows show these beside the title instead),
+		// bottom-left of the media, one row that shrinks items to fit rather than wrapping.
+		.showcase-media-awards {
+			top: auto;
+			right: auto;
+			display: flex;
+			flex-wrap: nowrap;
+			align-items: flex-end;
+			gap: 10px;
+			padding: 14px;
+
+			img {
+				// Un-overrides the generic ".showcase-media img { position: absolute; inset: 0; ... }"
+				// rule (index.scss) meant for the thumbnail — without resetting position back to
+				// static here, these images are taken out of flow entirely (an absolutely positioned
+				// child isn't a flex item), so the flex container collapses and they render tiny.
+				position: static;
+				display: block;
+				flex: 0 1 150px;
+				min-width: 0;
+				max-width: 150px;
+				width: 100%;
+				height: auto;
+				object-fit: contain;
+			}
 		}
 
 		// Some preview clips have letterbox bars baked in; overscan covers them.
@@ -574,6 +641,55 @@ body:not(.theme-light) {
 		}
 
 		.showcase-desc {
+			color: $dk-ink;
+			opacity: 0.9;
+		}
+
+		.selected-project-awards {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 8px;
+		}
+
+		.award-badge {
+			position: relative;
+			display: inline-flex;
+			align-items: center;
+			gap: 8px;
+			padding: 7px 14px;
+			border-radius: $dk-radius-sm;
+			background: $dk-bg-0;
+			color: $dk-ink;
+			font-size: 0.75rem;
+			font-weight: 600;
+			letter-spacing: 0.02em;
+
+			i {
+				color: #ffd24a;
+			}
+
+			// Just the rotating ring — the colored lines running around the border. No glow/blur layer.
+			&::before {
+				content: "";
+				position: absolute;
+				inset: 0;
+				border-radius: inherit;
+				padding: 1.5px;
+				background: conic-gradient(from var(--glow-angle), transparent 0deg, #ffd24a 60deg, transparent 120deg, #b8860b 210deg, transparent 280deg, transparent 360deg);
+				-webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+				-webkit-mask-composite: xor;
+				mask-composite: exclude;
+				animation: glow-rotate 4.5s linear infinite;
+			}
+
+			@media (prefers-reduced-motion: reduce) {
+				&::before {
+					animation: none;
+				}
+			}
+		}
+
+		.selected-project-body {
 			color: $dk-ink;
 			opacity: 0.9;
 		}
@@ -601,6 +717,29 @@ body:not(.theme-light) {
 			.trailer-play {
 				opacity: 1;
 			}
+		}
+	}
+
+	// One line of role/tech/tag text, "|"-separated — plain text, not pills, so it doesn't
+	// compete with a rounded accent button near it. Shared by selected-projects.php's rows
+	// (.projects-rows) and the /projects grid's cards (.projects-all), hence unscoped here.
+	.selected-project-tags {
+		color: $dk-ink-muted;
+
+		.selected-project-role {
+			font-weight: 700;
+			font-style: italic;
+			color: $dk-ink;
+		}
+
+		.tag-sep {
+			opacity: 0.4;
+			margin: 0 0.4em;
+		}
+
+		i[class^="devicon-"] {
+			margin-right: 0.3em;
+			font-size: 0.95rem;
 		}
 	}
 
@@ -747,11 +886,13 @@ body:not(.theme-light) {
 		}
 	}
 
-	// More projects (template-parts/projects-list.php) — small cards in Bulma columns. Only the
-	// skin lives here: rounded thumbnail, muted text.
-	.projects-list {
+	// Small cards in Bulma columns — template-parts/projects-list.php ("More projects") and
+	// template-parts/projects-all.php (/projects, every published project). Only the skin
+	// lives here: rounded thumbnail, muted text.
+	.projects-list,
+	.projects-all {
 		.showcase-card {
-			font-weight: 400; // cards are <a>; global `a` is bold
+			font-weight: 400; // projects-list cards are <a>; global `a` is bold
 		}
 
 		.showcase-media {
@@ -776,6 +917,30 @@ body:not(.theme-light) {
 
 		.showcase-desc {
 			color: $dk-ink-muted;
+		}
+	}
+
+	// /projects grid only: plain weight/style on the role (the front page's bigger
+	// selected-projects.php rows keep the bold-italic treatment as-is).
+	.projects-all .selected-project-role {
+		font-weight: 400;
+		font-style: normal;
+	}
+
+	// /projects grid only, desktop only (no real hover on touch): every card sits very
+	// slightly desaturated at rest, full color on hover, so the hovered one quietly pops
+	// without a glow/border — filter goes on .showcase-media (the wrapper), not the img/video
+	// themselves, so it doesn't collide with their own transform/opacity hover transitions.
+	.projects-all {
+		@include mixins.desktop {
+			.showcase-media {
+				filter: grayscale(15%) saturate(0.85);
+				transition: filter 0.4s ease;
+			}
+
+			.showcase-card:hover .showcase-media {
+				filter: none;
+			}
 		}
 	}
 
