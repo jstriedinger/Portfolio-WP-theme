@@ -58,7 +58,7 @@
 		$media_tag  = ( $without_link || $embed_url ) ? 'div' : 'a';
 		$media_attr = ( $without_link || $embed_url ) ? '' : ' href="' . esc_url( $external_link ) . '" aria-label="' . esc_attr( $project->post_title ) . '"';
 	?>
-	<article class="showcase-row selected-project-row py-5 <?= $preview_video ? 'has-video' : '' ?>">
+	<article class="showcase-row selected-project-row py-6 <?= $preview_video ? 'has-video' : '' ?>">
 		<div class="columns is-vcentered is-variable is-8<?= $is_media_right ? ' is-media-right' : '' ?>">
 			<div class="column is-6-tablet">
 				<<?= $media_tag ?> class="showcase-media-link"<?= $media_attr ?>>

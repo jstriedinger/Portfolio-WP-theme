@@ -39,8 +39,8 @@ $about_url     = $about_page ? get_permalink( $about_page ) : home_url( '/about-
 			<video muted loop playsinline preload="none" data-src="<?php echo esc_url( $reel_preview ); ?>"<?php echo $reel_poster ? ' poster="' . esc_url( $reel_poster ) . '"' : ''; ?>></video>
 		</div>
 	<?php endif; ?>
-	<div class="container is-max-widescreen">
-		<div class="columns is-vcentered">
+	<div class="container">
+		<div class="columns is-vcentered is-8-widescreen">
 			<div class="column <?php echo $reel_video_embed ? 'is-7' : 'is-8'; ?>">
 				
 				<h1 class="title is-size-0 canela-font has-text-weight-light"><?php echo esc_html( $hero_name ); ?></h1>
@@ -64,7 +64,7 @@ $about_url     = $about_page ? get_permalink( $about_page ) : home_url( '/about-
 				</div>
 			</div>
 			<?php if ( $reel_video_embed ) : ?>
-				<div class="column is-6">
+				<div class="column">
 					<div class="intro-reel-video embed-container is-aspect-ratio-16by9 is-clipped">
 						<iframe src="<?php echo esc_url( $reel_video_embed ); ?>" title="Portfolio reel" allow="autoplay; encrypted-media"></iframe>
 					</div>
@@ -81,7 +81,7 @@ $about_url     = $about_page ? get_permalink( $about_page ) : home_url( '/about-
 
 <section class="section" id="projects-section">
 	<div class="container is-max-widescreen">
-		<h2 class="title is-2 canela-font section-title">Selected work</h2>
+		<h2 class="title is-2 canela-font has-text-centered">Selected work</h2>
 		<?php echo do_shortcode( '[selected_projects]' ); ?>
 
 	</div>
