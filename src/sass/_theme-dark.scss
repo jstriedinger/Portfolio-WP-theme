@@ -476,6 +476,41 @@ body:not(.theme-light) {
 		}
 	}
 
+	// Coursework page: the exact About page blob treatment (two blobs, same positions) — see
+	// that block's comment above for how to move them.
+	.coursework-page {
+		position: relative;
+		overflow-x: clip;
+
+		&::before,
+		&::after {
+			content: "";
+			position: absolute;
+			z-index: -2;
+			pointer-events: none;
+			aspect-ratio: 1;
+			@include grain-blob;
+		}
+
+		&::before { // top right
+			top: calc(-5.5rem - 8vw);
+			right: -8vw;
+			width: 30vw;
+		}
+
+		&::after { // left
+			top: 40%;
+			left: -16vw;
+			width: 34vw;
+			transform: rotate(140deg); // so the two don't look like copies
+		}
+
+		@include mixins.mobile {
+			&::before { width: 70vw; right: -25vw; }
+			&::after { width: 80vw; left: -40vw; }
+		}
+	}
+
 	// About page: only what Bulma has no helper for. Flip the photo to the right (page-about-me.php sets .is-image-right from $image_side).
 	// Bulma stacks the columns on mobile, where the photo is just a normal image above the text.
 	.about-layout.is-image-right {
@@ -848,6 +883,42 @@ body:not(.theme-light) {
 
 		a {
 			font-weight: 400;
+		}
+	}
+
+	// "On this page" sidebar nav — Bulma's own <aside class="menu"> (menu-label + menu-list),
+	// used by single-project.php's .project-sidebar and the Coursework page's
+	// .coursework-sidebar. Bulma derives .menu-list a's background/text from
+	// --bulma-scheme-h/s/main-l and --bulma-text-l, which this theme never sets (it overrides
+	// the final --bulma-scheme-main/--bulma-text properties directly instead, same as
+	// everywhere else) — those HSL inputs fall back to Bulma's own light-scheme defaults, so
+	// unstyled items render as near-white pills with faint text. Setting the real
+	// `background-color`/`color` properties here, per the Bulma gotchas note elsewhere in
+	// this file, is simpler than reverse-engineering HSL inputs to match.
+	.project-sidebar,
+	.coursework-sidebar {
+		border: 1px solid $dk-line;
+		border-radius: $dk-radius-md;
+		padding: 1rem;
+	}
+
+	.menu-label {
+		color: $dk-accent;
+	}
+
+	.menu-list a {
+		background-color: transparent;
+		color: $dk-ink;
+		border-radius: $dk-radius-sm;
+
+		&:hover {
+			background-color: rgba($dk-ink, 0.08);
+		}
+
+		&.is-active,
+		&.has-active-child {
+			background-color: rgba($dk-accent, 0.14);
+			color: $dk-accent;
 		}
 	}
 

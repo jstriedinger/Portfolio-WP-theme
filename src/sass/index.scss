@@ -55,6 +55,7 @@ $breakpoint-1600: 1600px;
 @forward "bulma/sass/components/navbar";
 @forward "bulma/sass/components/tabs"; // single-project Engineering / Design tabs
 @forward "bulma/sass/components/modal"; // front-page trailer modal
+@forward "bulma/sass/components/menu"; // "On this page" sidebar nav (single-project.php + Coursework page)
 @forward "bulma/sass/elements/button";
 @forward "bulma/sass/elements/box" with ($box-padding: 1.2rem);
 @forward "bulma/sass/elements/tag"; // the "Released" badge on showcase-row media
@@ -428,40 +429,21 @@ body.loaded .loading-overlay {
 .project-sidebar {
 	position: absolute;
 	width: 200px;
-	font-size: 0.85rem;
+}
 
-	> p {
-		font-weight: 700;
-		text-transform: uppercase;
-		font-size: 0.72rem;
-		color: $theme-muted;
-		margin-bottom: 0.5rem;
-	}
-
-	.panel-block {
-		display: block;
-		border: none;
-		border-left: 2px solid $theme-line;
-		padding: 0.4rem 0 0.4rem 0.75rem;
-		color: $theme-text;
-		transition: color 0.2s ease, border-color 0.2s ease;
-
-		&.is-child {
-			padding-left: 1.5rem;
-			font-size: 0.85em;
-		}
-
-		&:hover {
-			color: $theme-accent;
-		}
-
-		&.is-active,
-		&.has-active-child {
-			color: $theme-accent;
-			border-left-color: $theme-accent;
-			font-weight: 600;
-		}
-	}
+// ============================================================
+// Coursework page — sticky "On this page" nav
+// ============================================================
+// A real right-hand grid column (content column first, nav column second), not the
+// floating-in-the-margin JS positioning single-project.php's .project-sidebar uses — this
+// page doesn't have margin room to float into, it's a normal two-column layout. Plain CSS
+// position:sticky does the work; align-self:flex-start on the column keeps it from
+// stretching to the content column's height (Bulma's .columns stretches by default, which
+// would otherwise break the sticky).
+.coursework-sidebar-col {
+	align-self: flex-start;
+	position: sticky;
+	top: 2rem;
 }
 
 // ============================================================

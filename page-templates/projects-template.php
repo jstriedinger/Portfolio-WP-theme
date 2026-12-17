@@ -6,17 +6,23 @@ Template Name: All Projects
 /**
  * Selectable page template (wp-admin > Page Attributes > Template). Pick it for whatever
  * page should list every project — simple: page title, a one-line "contact me" prompt, the
- * page's own content editor (optional), then two sections as 3-up card grids: "Shipped"
- * ([all_projects exclude_tag="coursework"] — everything NOT tagged "coursework", so an
- * untagged project defaults here) and "Coursework" ([all_projects tag="coursework"]).
- * A section with no matching posts yet just doesn't render (no empty heading).
+ * page's own content editor (optional), then three sections, each only rendering if it has
+ * something to show (no empty heading):
+ * - "Shipped games" ([all_projects exclude_tag="coursework,other"] — every `project` post
+ *   NOT tagged "coursework" or "other", so an untagged project defaults here; the 3-up grid).
+ * - "Other projects" ([all_projects tag="other" columns="2"] — explicitly tagged "other";
+ *   a small, single-project category for now (ARKDE), so a 2-up grid reads better than 3-up
+ *   with mostly empty space).
+ * - "Course and learning" ([coursework_items] — cards from the one Coursework-template
+ *   page's own repeater, not from `project` posts at all; page-templates/coursework-template.php).
  */
 
 get_header();
 
 $contact_email = jrsp_get_contact_email();
-$shipped_html    = do_shortcode( '[all_projects exclude_tag="coursework"]' );
-$coursework_html = do_shortcode( '[all_projects tag="coursework"]' );
+$shipped_html    = do_shortcode( '[all_projects exclude_tag="coursework,other"]' );
+$other_html      = do_shortcode( '[all_projects tag="other" columns="2"]' );
+$coursework_html = do_shortcode( '[coursework_items]' );
 ?>
 
 <section class="section">
@@ -38,15 +44,23 @@ $coursework_html = do_shortcode( '[all_projects tag="coursework"]' );
 			<?php endif; ?>
 		<?php endwhile; endif; ?>
 
-		<?php if ( $shipped_html ) : ?>
-		<h2 class="title is-3 canela-font section-title">Shipped</h2>
-		<?php echo $shipped_html; ?>
-		<?php endif; ?>
-
-		<?php if ( $coursework_html ) : ?>
-		<h2 class="title is-3 canela-font section-title<?= $shipped_html ? ' mt-6 pt-6' : '' ?>">Coursework & learning</h2>
-		<?php echo $coursework_html; ?>
-		<?php endif; ?>
+		<?php
+		$prev_rendered = false;
+		foreach ( [
+			[ 'Shipped games',      $shipped_html ],
+			[ 'Other projects',     $other_html ],
+			[ 'Course and learning', $coursework_html ],
+		] as [ $heading, $html ] ) :
+			if ( ! $html ) {
+				continue;
+			}
+		?>
+		<h2 class="title is-3 canela-font section-title<?= $prev_rendered ? ' mt-6 pt-6' : '' ?>"><?= esc_html( $heading ) ?></h2>
+		<?php echo $html; ?>
+		<?php
+			$prev_rendered = true;
+		endforeach;
+		?>
 		<br>
 	</div>
 </section>

@@ -1,14 +1,18 @@
 <?php
 /**
  * /projects page (page-templates/projects-template.php) — every published project, or just
- * those matching the tag passed to [all_projects], as a simple 3-up card grid.
+ * those matching the tag passed to [all_projects], as a simple card grid (3-up by default,
+ * 2-up when $columns is 2 — e.g. the "Other projects" section, a small single-project
+ * category for now).
  * Reads $projects (array of WP_Post `project` posts, already in menu_order per
- * all_projects_shortcode()). Each card: featured image (its hover-preview video if it has
+ * all_projects_shortcode()) and $columns (2 or 3). Each card: featured image (its hover-preview video if it has
  * one), name, then a role/tech/tags line reusing selected-projects.php's .selected-project-tags
  * markup/CSS ("|"-separated, devicon tech icons) but smaller and plain here (is-size-7, no
  * bold/italic on the role — overridden in _theme-dark.scss, scoped to .projects-all only, since
  * the bold-italic role treatment stays as-is on the front page's bigger rows). No description,
- * no accolades, no button — deliberately minimal.
+ * no accolades, no button — deliberately minimal. At 2 columns the cards are physically wider,
+ * so the title/tags bump up a Bulma size step each (is-3/is-size-6 instead of is-4/is-size-7)
+ * to match — plain Bulma helper classes, no new CSS.
  * Only the media is a link (.showcase-media-link, same as projects-bento.php/
  * selected-projects.php) — the title/tags text isn't a link. The outer .showcase-card still
  * gets .has-video so hovering anywhere on the card plays the preview (initVideoHover, app.js),
@@ -51,7 +55,7 @@
 				$tag_parts[] = esc_html( $tag );
 			}
 		?>
-		<div class="column is-6-tablet is-4-desktop">
+		<div class="column is-6-tablet <?= $columns === 2 ? 'is-6-desktop' : 'is-4-desktop' ?>">
 			<div class="showcase-card <?= $preview_video ? 'has-video' : '' ?>">
 				<<?= $media_tag ?> class="showcase-media-link"<?= $media_attr ?>>
 					<div class="showcase-media is-aspect-ratio-16by9 mb-3">
@@ -64,9 +68,9 @@
 					</div>
 				</<?= $media_tag ?>>
 
-				<h3 class="title is-4 canela-font mb-1"><?= esc_html( $project->post_title ) ?></h3>
+				<h3 class="title <?= $columns === 2 ? 'is-3' : 'is-4' ?> canela-font mb-1"><?= esc_html( $project->post_title ) ?></h3>
 				<?php if ( ! empty( $tag_parts ) ) : ?>
-				<p class="selected-project-tags is-size-7"><?= implode( ' <span class="tag-sep">|</span> ', $tag_parts ) ?></p>
+				<p class="selected-project-tags <?= $columns === 2 ? 'is-size-6' : 'is-size-7' ?>"><?= implode( ' <span class="tag-sep">|</span> ', $tag_parts ) ?></p>
 				<?php endif; ?>
 			</div>
 		</div>

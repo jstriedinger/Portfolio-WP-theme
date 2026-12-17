@@ -119,21 +119,23 @@ $has_tabs = count( $disciplines ) > 1;
 </section>
 <section class="section pt-2" id="project-content-section">
 	<?php if ( ! empty( $page_sections ) ) : ?>
-	<nav class="project-sidebar is-hidden-touch" id="project-sidebar">
-		<p class="">On this page: </p>
-		<?php foreach ( $page_sections as $item ) : ?>
-			<a href="#<?php echo esc_attr( $item['section_id'] ); ?>" class="panel-block">
-				<?php echo esc_html( $item['label'] ); ?>
-			</a>
-			<?php if ( ! empty( $item['children'] ) ) : ?>
-				<?php foreach ( $item['children'] as $child ) : ?>
-					<a href="#<?php echo esc_attr( $child['section_id'] ); ?>" class="panel-block is-child">
-						<?php echo esc_html( $child['label'] ); ?>
-					</a>
-				<?php endforeach; ?>
-			<?php endif; ?>
-		<?php endforeach; ?>
-	</nav>
+	<aside class="menu project-sidebar is-hidden-touch" id="project-sidebar">
+		<p class="menu-label">On this page</p>
+		<ul class="menu-list">
+			<?php foreach ( $page_sections as $item ) : ?>
+			<li>
+				<a href="#<?php echo esc_attr( $item['section_id'] ); ?>"><?php echo esc_html( $item['label'] ); ?></a>
+				<?php if ( ! empty( $item['children'] ) ) : ?>
+				<ul>
+					<?php foreach ( $item['children'] as $child ) : ?>
+					<li><a href="#<?php echo esc_attr( $child['section_id'] ); ?>"><?php echo esc_html( $child['label'] ); ?></a></li>
+					<?php endforeach; ?>
+				</ul>
+				<?php endif; ?>
+			</li>
+			<?php endforeach; ?>
+		</ul>
+	</aside>
 	<?php endif; ?>
 	<div class="container is-max-widescreen">
 		<?php if ( $has_tabs ) : ?>

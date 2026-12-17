@@ -268,11 +268,16 @@ const initSidebarSticky = () => {
 	update();
 };
 
-const initSectionScrollSpy = () => {
-	const sidebar = document.getElementById('project-sidebar');
+// sidebarId defaults to the single-project "On this page" nav, but is reusable for any
+// other floating/sticky nav built the same way (links are #section-id anchors, highlighted
+// as their target scrolls into view) — e.g. the Coursework page's sidebar.
+const initSectionScrollSpy = (sidebarId = 'project-sidebar') => {
+	const sidebar = document.getElementById(sidebarId);
 	if (!sidebar) return;
 
-	const links = Array.from(sidebar.querySelectorAll('.panel-block'));
+	// Bulma's own <aside class="menu"> markup (menu-label + menu-list > li > a, nested
+	// <ul> for a sub-item) — not the hand-rolled flat .panel-block list this used before.
+	const links = Array.from(sidebar.querySelectorAll('.menu-list a'));
 	if (!links.length) return;
 
 	const sections = links
@@ -280,14 +285,11 @@ const initSectionScrollSpy = () => {
 		.filter(Boolean);
 	if (!sections.length) return;
 
+	// A nested item's parent link is the <a> of the <li> that owns its <ul>.
 	const getParentLink = (link) => {
-		if (!link.classList.contains('is-child')) return null;
-		let prev = link.previousElementSibling;
-		while (prev) {
-			if (prev.classList.contains('panel-block') && !prev.classList.contains('is-child')) return prev;
-			prev = prev.previousElementSibling;
-		}
-		return null;
+		const ownLi    = link.closest('li');
+		const parentLi = ownLi && ownLi.parentElement && ownLi.parentElement.closest('li');
+		return parentLi ? parentLi.querySelector(':scope > a') : null;
 	};
 
 	const setActive = (id) => {
@@ -458,6 +460,7 @@ const startMainAnimations = () => {
 	initReelVideo();
 	initSidebarSticky();
 	initSectionScrollSpy();
+	initSectionScrollSpy('coursework-sidebar');
 };
 
 // Trailer modal: a .trailer-play button (data-embed = YouTube/Vimeo embed URL, plus data-title,

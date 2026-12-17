@@ -432,16 +432,22 @@ function selected_projects_shortcode( $atts ) {
 add_shortcode( 'selected_projects', 'selected_projects_shortcode' );
 
 // All Projects Shortcode — every published project, optionally filtered by `tag` or
-// narrowed by `exclude_tag` (e.g. the /projects page's "Shipped" section is everything
-// NOT tagged "coursework" — untagged projects default to Shipped, only an explicit
-// "coursework" tag moves a project out of it), in the same manual drag-order (menu_order,
-// via the Post Types Order plugin) used for single-project prev/next.
+// narrowed by `exclude_tag` (comma-separated for more than one — e.g. the /projects page's
+// "Shipped games" section is everything NOT tagged "coursework" or "other" — untagged
+// projects default to Shipped games, only one of those explicit tags moves a project out
+// of it), in the same manual drag-order (menu_order, via the Post Types Order plugin) used
+// for single-project prev/next. `columns` (2 or 3, default 3) sets the card grid's desktop
+// column count — the /projects page's "Other projects" section uses 2 since it's a small,
+// single-project category for now (ARKDE).
 // Used by page-templates/projects-template.php (/projects).
 function all_projects_shortcode( $atts ) {
 	$atts = shortcode_atts( array(
 		'tag'         => '',
 		'exclude_tag' => '',
+		'columns'     => 3,
 	), $atts, 'all_projects' );
+
+	$columns = (int) $atts['columns'] === 2 ? 2 : 3;
 
 	$args = array(
 		'post_type'      => 'project',
@@ -459,7 +465,7 @@ function all_projects_shortcode( $atts ) {
 		$args['tax_query'] = array( array(
 			'taxonomy' => 'post_tag',
 			'field'    => 'slug',
-			'terms'    => $atts['exclude_tag'],
+			'terms'    => array_map( 'trim', explode( ',', $atts['exclude_tag'] ) ),
 			'operator' => 'NOT IN',
 		) );
 	}
@@ -483,6 +489,38 @@ function all_projects_shortcode( $atts ) {
 	return ob_get_clean();
 }
 add_shortcode( 'all_projects', 'all_projects_shortcode' );
+
+// Coursework Items Shortcode — flattens the `coursework_items` repeater (acf-json/
+// group_6f1a2b3c4d5e6.json) on whichever published page uses the Coursework template
+// into individual cards for the /projects page's Coursework section. These cards come
+// from that one page, not from `project` posts — see page-templates/coursework-template.php
+// for why. Each card links to an anchor (#section_id) on that page.
+function coursework_items_shortcode( $atts ) {
+	$pages = get_posts( array(
+		'post_type'      => 'page',
+		'post_status'    => 'publish',
+		'posts_per_page' => 1,
+		'meta_key'       => '_wp_page_template',
+		'meta_value'     => 'page-templates/coursework-template.php',
+	) );
+
+	if ( empty( $pages ) ) {
+		return '';
+	}
+
+	$page_id  = $pages[0]->ID;
+	$page_url = get_permalink( $page_id );
+	$items    = get_field( 'coursework_items', $page_id ) ?: [];
+
+	if ( empty( $items ) ) {
+		return '';
+	}
+
+	ob_start();
+	include get_template_directory() . '/template-parts/coursework-items.php';
+	return ob_get_clean();
+}
+add_shortcode( 'coursework_items', 'coursework_items_shortcode' );
 
 
 
