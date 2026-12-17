@@ -85,6 +85,9 @@ add_filter( 'show_admin_bar', '__return_false' );
 // Include custom nav walker
 require_once get_template_directory() . '/inc/class-bulma-nav-walker.php';
 
+// Include the Site Analytics admin dashboard (reads GA4 data via the Data API)
+require_once get_template_directory() . '/inc/analytics-dashboard.php';
+
 /**
  * Enqueue scripts and styles.
  */
