@@ -9,8 +9,7 @@
  * Content order: title, then one line of role/tech/tag text (role bold, rest plain, "|"-separated —
  * not pills: a pill here read the same as the button below it), then any preview_accolades that have
  * a Text value as glowing award badges, then rich-text body (preview_body — paragraph + bullets),
- * "Read more" button to the project page. preview_subtitle exists on the field group but is
- * intentionally not rendered here — Jose folds that line into preview_body instead.
+ * "Read more" button to the project page.
  * preview_accolades with an Image (independent of Text) additionally overlay the media on the left,
  * bottom-left corner, desktop only (.showcase-media-awards, is-hidden-mobile) — a flex row capped at
  * 150px per image that shrinks items to fit if there are several, rather than wrapping.

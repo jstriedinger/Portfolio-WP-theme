@@ -425,7 +425,11 @@ body:not(.theme-light) {
 	// half above the fold so it glows down into the hero. The hero (.intro) is already
 	// position: relative (Bulma's is-relative). z-index -2 puts it under the grain (-1), so it gets
 	// textured, and under all content. In video mode the reel (z-index 0) sits over it.
-	&.home .intro {
+	// Also applies to a Role Landing page (page-templates/role-landing-template.php, body class
+	// `page-template-role-landing-template` — WP's own body_class() slug for that template's
+	// basename) — that hero is deliberately a copy of the front page's, so it should look like it.
+	&.home .intro,
+	&.page-template-role-landing-template .intro {
 		&::before {
 			content: "";
 			position: absolute;
@@ -521,7 +525,7 @@ body:not(.theme-light) {
 
 	.about-photo {
 		img {
-			@include fade-to-ground; // same fade as the front-page hero photo
+			@include fade-to-ground;
 		}
 	}
 
@@ -535,8 +539,8 @@ body:not(.theme-light) {
 		}
 	}
 
-	// Hero: full-bleed reel video behind the copy (front-page.php .intro-video). Bulma's
-	// .is-overlay pins it to the section; the copy sits above it.
+	// Hero: stacks content above the grain-blob background decoration (::before, z-index -2 — see
+	// that rule below).
 	.intro .container {
 		position: relative;
 		z-index: 1;
@@ -547,48 +551,15 @@ body:not(.theme-light) {
 		z-index: 2;
 		min-height: 38.75rem; // 620px, the artifact's hero height
 
-		// Phones: there's no reel behind the copy, so the hero is just as tall as its content.
 		@include mixins.mobile {
 			min-height: 0;
 		}
 	}
 
-	.intro-video {
-		z-index: 0;
-		overflow: hidden;
-		// Reach up behind the (transparent) navbar so header + hero read as one scene. The navbar
-		// stays in header.php (shared by every page) and stacks above via Bulma's own z-index.
-		top: -5.5rem; // navbar height (set on .navbar above; Bulma's root default is shorter)
-		// Elliptical fade as a mask, not a solid-colour gradient, so the hero melts into the ground.
-		// The ellipse is centred on the top edge: the video runs edge to edge up top, the bottom
-		// edge curves like a bowl, and the lower corners fade out first. It reaches fully
-		// transparent at 88% of the height, so the dark bar baked into the reel clip's bottom
-		// edge never shows as a hard line.
-		-webkit-mask-image: radial-gradient(ellipse 90% 88% at 50% 0%, #000 40%, transparent 100%);
-		mask-image: radial-gradient(ellipse 90% 88% at 50% 0%, #000 40%, transparent 100%);
-
-		video {
-			display: block;
-			width: 100%;
-			height: 100%;
-			object-fit: cover;
-			filter: brightness(0.75); // tame bright clips so they read as a backdrop
-		}
-	}
-
-	// Hero, image variant (front-page.php: an <img class="intro-image"> cutout with a transparent
-	// background, in its own column). The shirt runs off the bottom of the photo, so the lower part
-	// fades out. Long and eased (extra stops) so it dissolves instead of ending in a band or a line.
-	.intro-image {
-		@include fade-to-ground;
-	}
-
-	// Hero, reel-video variant (front-page.php: ACF `reel_video`, shown in the same column as
-	// .intro-image when set). An always-on, silent ambient loop (auto-plays once in view — the
-	// .only-video pattern already used for some project cards, see initVideoHover() in app.js —
-	// when `reel_loop` gives a local mp4; otherwise a muted/looping YouTube embed with its chrome
-	// turned off) behind a "Watch reel" button that opens the real video, with sound, in the
-	// shared #video-modal (template-parts/video-modal.php).
+	// Hero, reel-video variant (front-page.php: ACF `reel_video`, the only video for this card —
+	// shown in a column of its own when set, no image fallback). A muted/looping YouTube embed
+	// with its chrome turned off, behind a "Watch reel" button that opens the real video, with
+	// sound, in the shared #video-modal (template-parts/video-modal.php).
 	.reel-card {
 		position: relative;
 		overflow: hidden;
@@ -597,9 +568,8 @@ body:not(.theme-light) {
 		background: $dk-bg-1;
 
 		// The poster (site featured image, or YouTube's own thumbnail — see front-page.php) sits
-		// behind the loop/embed at all times, so there's never an empty box while either loads.
-		img,
-		.project-video {
+		// behind the embed at all times, so there's never an empty box while it loads.
+		img {
 			position: absolute;
 			inset: 0;
 			width: 100%;
@@ -608,9 +578,9 @@ body:not(.theme-light) {
 		}
 	}
 
-	// Chrome-hidden YouTube embed, only present when there's no `reel_loop` mp4 (front-page.php).
-	// Non-interactive — the .reel-play button on top is the only click target — and faded in only
-	// once it's actually ready (initReelEmbed() in app.js), so the poster image shows until then.
+	// Chrome-hidden YouTube embed (front-page.php). Non-interactive — the .reel-play button on
+	// top is the only click target — and faded in only once it's actually ready
+	// (initReelEmbed() in app.js), so the poster image shows until then.
 	.reel-bg-embed {
 		width: 100%;
 		height: 100%;

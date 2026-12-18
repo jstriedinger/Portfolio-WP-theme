@@ -1,0 +1,121 @@
+<?php
+/*
+Template Name: Role Landing
+*/
+
+/**
+ * Selectable page template (wp-admin > Page Attributes > Template). For a job-specific
+ * landing page pitched at one audience (e.g. "as a game designer" vs "as an engineer").
+ * Deliberately a near-exact copy of front-page.php — same hero (name, tagline, intro, CV,
+ * reel), same "Selected work" layout, same page-content section at the bottom — so a
+ * recruiter landing here gets the same experience as the front page, just re-pitched. Every
+ * hero field below has the identical name to its front-page.php counterpart (`hero_name`,
+ * `hero_tagline`, `cv`, `hero_intro`, `reel_video`) but is its own ACF value on
+ * this page (acf-json/group_7a1e2d3c4b5a6.json, scoped via `post_template` to this template)
+ * — ACF fields don't fall back across pages/posts, so the same reel video (or a different CV,
+ * tagline, etc.) has to be set again here. No image fallback either — the hero always tries
+ * the reel (`reel_video`'s "Watch reel" card); if that's not set, that column is just empty.
+ *
+ * The one real difference is the projects section: the front page's "Selected work" reads a
+ * `selected_projects` relationship field ([selected_projects] shortcode) with no way to
+ * re-pitch a project's role/description per audience. Here it reads this page's own
+ * `role_landing_projects` repeater instead — each row picks a project (Post Object) plus an
+ * optional role/description override for this audience, falling back to that project's own
+ * Preview role/body when left blank — via template-parts/role-landing-projects.php, which
+ * renders the exact same `.showcase-row`/`.projects-rows` markup as
+ * template-parts/selected-projects.php so the two sections are visually identical.
+ */
+
+get_header();
+
+$page_id       = get_queried_object_id();
+$reel_poster   = get_the_post_thumbnail_url( $page_id, 'full' );
+$cv            = get_field( 'cv', $page_id );
+$hero_intro    = get_field( 'hero_intro', $page_id );
+$hero_name     = get_field( 'hero_name', $page_id ) ?: 'Jose Rafael Striedinger';
+$hero_tagline  = get_field( 'hero_tagline', $page_id ) ?: 'Gameplay engineer and designer.';
+
+// Reel video: same logic/markup as front-page.php — see that file's own comment for why.
+$reel_video_url = get_field( 'reel_video', $page_id );
+$reel_video     = $reel_video_url ? jrsp_parse_video_url( $reel_video_url ) : null;
+$reel_embed_url = ( $reel_video && 'youtube' === $reel_video['platform'] )
+	? 'https://www.youtube.com/embed/' . $reel_video['id'] . '?rel=0'
+	: '';
+$reel_bg_embed  = $reel_embed_url
+	? 'https://www.youtube.com/embed/' . $reel_video['id']
+		. '?autoplay=1&mute=1&loop=1&playlist=' . $reel_video['id']
+		. '&playsinline=1&rel=0&controls=0&modestbranding=1&iv_load_policy=3&disablekb=1&fs=0'
+	: '';
+$reel_card_poster = $reel_poster ?: ( $reel_video ? 'https://i.ytimg.com/vi/' . $reel_video['id'] . '/hqdefault.jpg' : '' );
+
+$about_page = get_page_by_path( 'about-me' );
+$about_url  = $about_page ? get_permalink( $about_page ) : home_url( '/about-me/' );
+
+$role_landing_rows = get_field( 'role_landing_projects', $page_id ) ?: [];
+?>
+
+<section class="section intro pt-0 is-relative" id="top-section">
+	<div class="container">
+		<div class="columns is-vcentered is-8-widescreen">
+			<div class="column <?php echo $reel_embed_url ? 'is-7' : 'is-8'; ?>">
+
+				<h1 class="title is-size-0 canela-font has-text-weight-light"><?php echo esc_html( $hero_name ); ?></h1>
+				<p class="subtitle is-size-3 is-size-4-mobile">
+					<?php echo esc_html( $hero_tagline ); ?>
+				</p>
+				<?php if ( $hero_intro ) : ?>
+				<p class="is-size-5 mb-5 hero-intro"><?php echo nl2br( esc_html( $hero_intro ) ); ?></p>
+				<?php endif; ?>
+
+				<div class="buttons">
+					<?php if ( $cv ) : ?>
+					<a class="button is-link is-rounded" href="<?php echo esc_url( $cv ); ?>" data-track="cv_download_click">
+						<span>Download CV</span>
+						<span class="icon"><i class="fa-solid fa-arrow-down" aria-hidden="true"></i></span>
+					</a>
+					<a class="button is-link is-outlined is-rounded" href="<?php echo esc_url( $about_url ); ?>">
+						<span>More about me</span>
+					</a>
+					<?php endif; ?>
+				</div>
+			</div>
+			<?php if ( $reel_embed_url ) : ?>
+				<div class="column">
+					<div class="reel-card is-aspect-ratio-16by9 is-clipped">
+						<?php if ( $reel_card_poster ) : ?>
+						<img src="<?php echo esc_url( $reel_card_poster ); ?>" alt="<?php echo esc_attr( $hero_name ); ?> reel" loading="lazy">
+						<?php endif; ?>
+						<?php if ( $reel_bg_embed ) : ?>
+						<iframe class="reel-bg-embed is-overlay" src="<?php echo esc_url( $reel_bg_embed ); ?>" title="" tabindex="-1" aria-hidden="true" allow="autoplay; encrypted-media"></iframe>
+						<?php endif; ?>
+						<button type="button" class="trailer-play reel-play is-overlay is-flex is-flex-direction-column is-align-items-center is-justify-content-center" data-embed="<?php echo esc_url( $reel_embed_url ); ?>" data-title="<?php echo esc_attr( $hero_name ); ?>" data-track="reel_watch" aria-label="Watch reel">
+							<span class="icon is-large has-text-link"><i class="fa-solid fa-circle-play fa-4x" aria-hidden="true"></i></span>
+							<span class="reel-play-label">Watch reel</span>
+						</button>
+					</div>
+				</div>
+			<?php endif; ?>
+		</div>
+	</div>
+</section>
+
+<section class="section" id="projects-section">
+	<div class="container is-max-widescreen">
+		<h2 class="title is-2 canela-font has-text-centered">Selected work</h2>
+		<?php if ( ! empty( $role_landing_rows ) ) : ?>
+			<?php include get_template_directory() . '/template-parts/role-landing-projects.php'; ?>
+		<?php endif; ?>
+	</div>
+</section>
+
+<?php get_template_part( 'template-parts/video-modal' ); ?>
+
+<?php if ( have_posts() ) : while ( have_posts() ) : the_post(); ?>
+<section class="section" id="page-content-section">
+	<div class="container is-fullhd content">
+		<?php the_content(); ?>
+	</div>
+</section>
+<?php endwhile; endif; ?>
+
+<?php get_footer(); ?>

@@ -59,26 +59,6 @@
                     "new_lines": ""
                 },
                 {
-                    "key": "field_6c1a2b3c4d5e1",
-                    "label": "Preview subtitle",
-                    "name": "preview_subtitle",
-                    "aria-label": "",
-                    "type": "text",
-                    "instructions": "One-line genre/tagline shown on the front page's selected-project rows (e.g. \"Co-op 3D networked action adventure\").",
-                    "required": 0,
-                    "conditional_logic": 0,
-                    "wrapper": {
-                        "width": "",
-                        "class": "",
-                        "id": ""
-                    },
-                    "default_value": "",
-                    "maxlength": "",
-                    "placeholder": "",
-                    "prepend": "",
-                    "append": ""
-                },
-                {
                     "key": "field_6c1a2b3c4d5e4",
                     "label": "Preview body",
                     "name": "preview_body",
