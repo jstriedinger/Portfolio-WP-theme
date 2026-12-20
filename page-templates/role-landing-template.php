@@ -24,6 +24,13 @@ Template Name: Role Landing
  * Preview role/body when left blank — via template-parts/role-landing-projects.php, which
  * renders the exact same `.showcase-row`/`.projects-rows` markup as
  * template-parts/selected-projects.php so the two sections are visually identical.
+ *
+ * A second, independently optional projects section follows: `role_landing_projects_grid`
+ * (same Post Object repeater shape, no role/description override — those cards don't show
+ * them) rendered as a 3-column grid via template-parts/projects-all.php, the same card markup
+ * the /projects page uses. Meant for e.g. one flagship project in the row section above, then a
+ * few supporting projects in the grid below. Either section (or both) renders only if its own
+ * array has rows — `role_landing_grid_heading` captions the grid section.
  */
 
 get_header();
@@ -52,6 +59,12 @@ $about_page = get_page_by_path( 'about-me' );
 $about_url  = $about_page ? get_permalink( $about_page ) : home_url( '/about-me/' );
 
 $role_landing_rows = get_field( 'role_landing_projects', $page_id ) ?: [];
+
+// Second, independently optional section: see the file doc comment above.
+$grid_rows    = get_field( 'role_landing_projects_grid', $page_id ) ?: [];
+$grid_heading = get_field( 'role_landing_grid_heading', $page_id );
+$projects     = array_filter( array_map( fn( $row ) => $row['project'] ?? null, $grid_rows ) );
+$columns      = 3;
 ?>
 
 <section class="section intro pt-0 is-relative" id="top-section">
@@ -99,14 +112,25 @@ $role_landing_rows = get_field( 'role_landing_projects', $page_id ) ?: [];
 	</div>
 </section>
 
+<?php if ( ! empty( $role_landing_rows ) ) : ?>
 <section class="section" id="projects-section">
 	<div class="container is-max-widescreen">
 		<h2 class="title is-2 canela-font has-text-centered">Selected work</h2>
-		<?php if ( ! empty( $role_landing_rows ) ) : ?>
-			<?php include get_template_directory() . '/template-parts/role-landing-projects.php'; ?>
-		<?php endif; ?>
+		<?php include get_template_directory() . '/template-parts/role-landing-projects.php'; ?>
 	</div>
 </section>
+<?php endif; ?>
+
+<?php if ( ! empty( $projects ) ) : ?>
+<section class="section" id="projects-section-grid">
+	<div class="container is-max-widescreen">
+		<?php if ( $grid_heading ) : ?>
+		<h2 class="title is-2 canela-font has-text-centered"><?php echo esc_html( $grid_heading ); ?></h2>
+		<?php endif; ?>
+		<?php include get_template_directory() . '/template-parts/projects-all.php'; ?>
+	</div>
+</section>
+<?php endif; ?>
 
 <?php get_template_part( 'template-parts/video-modal' ); ?>
 

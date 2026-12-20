@@ -185,6 +185,74 @@
                     "parent_repeater": "field_7a1e2d3c4b5a1"
                 }
             ]
+        },
+        {
+            "key": "field_7c3d4e5f6a7b3",
+            "label": "Grid section heading",
+            "name": "role_landing_grid_heading",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "Heading for the second projects section below (the grid one). Leave blank, along with the grid below, to skip that whole section.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "More projects",
+            "placeholder": ""
+        },
+        {
+            "key": "field_7c3d4e5f6a7b1",
+            "label": "Projects (grid)",
+            "name": "role_landing_projects_grid",
+            "aria-label": "",
+            "type": "repeater",
+            "instructions": "A second, optional projects section rendered as a 3-column grid (same cards as the /projects page) below the row above \u2014 e.g. a few supporting projects under one flagship project above. Leave empty to skip this section entirely.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "layout": "block",
+            "pagination": 0,
+            "min": 0,
+            "max": 0,
+            "collapsed": "field_7c3d4e5f6a7b2",
+            "button_label": "Add project",
+            "rows_per_page": 20,
+            "sub_fields": [
+                {
+                    "key": "field_7c3d4e5f6a7b2",
+                    "label": "Project",
+                    "name": "project",
+                    "aria-label": "",
+                    "type": "post_object",
+                    "instructions": "",
+                    "required": 1,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "post_type": [
+                        "project"
+                    ],
+                    "post_status": [
+                        "publish"
+                    ],
+                    "taxonomy": [],
+                    "return_format": "object",
+                    "multiple": 0,
+                    "allow_null": 0,
+                    "ui": 1,
+                    "parent_repeater": "field_7c3d4e5f6a7b1"
+                }
+            ]
         }
     ],
     "location": [
