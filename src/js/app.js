@@ -13,11 +13,14 @@ if ( ! heroReducedMotion ) {
 }
 
 
-// Video hover functionality
+// Video hover functionality. Touch devices have no hover to trigger playback, so they get the
+// poster image only — skipping this entirely there means the preview mp4 (several MB each) is
+// never fetched at all, not even on scroll, on a device that could never play it anyway.
 const initVideoHover = () => {
+	if ( ! window.matchMedia( '(hover: hover) and (pointer: fine)' ).matches ) return
+
 	const hoverVideoItems = document.querySelectorAll('.showcase-row.has-video, .showcase-card.has-video');
-	const autoVideoItems = document.querySelectorAll('.showcase-row.only-video, .showcase-card.only-video, .reel-card.only-video');
-	
+
 	// Handle hover videos
 	hoverVideoItems.forEach(item => {
 		const video = item.querySelector('.project-video');
@@ -57,36 +60,6 @@ const initVideoHover = () => {
 			entries.forEach(entry => {
 				if (entry.isIntersecting) {
 					loadVideo();
-					observer.unobserve(entry.target);
-				}
-			});
-		}, { threshold: 0.1 });
-		
-		observer.observe(item);
-	});
-	
-	// Handle auto-playing videos
-	autoVideoItems.forEach(item => {
-		const video = item.querySelector('.project-video');
-		if (!video) return;
-		
-		let isLoaded = false;
-		
-		const loadAndPlayVideo = () => {
-			if (!isLoaded) {
-				video.load();
-				isLoaded = true;
-			}
-			video.play().catch(e => {
-				console.log('Video autoplay prevented:', e);
-			});
-		};
-		
-		// Auto-play when scrolled into view
-		const observer = new IntersectionObserver((entries) => {
-			entries.forEach(entry => {
-				if (entry.isIntersecting) {
-					loadAndPlayVideo();
 					observer.unobserve(entry.target);
 				}
 			});

@@ -238,7 +238,6 @@ html {
 
 // The whole card (row or vertical) is the hover target for video playback,
 // not just the media box, so hovering the text side plays it too.
-:is(.showcase-row, .showcase-card).only-video .project-video,
 :is(.showcase-row, .showcase-card):hover .project-video {
 	opacity: 1;
 }
