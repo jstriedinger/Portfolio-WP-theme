@@ -7,8 +7,26 @@ $meta          = get_fields();
 $summary       = $meta['summary'];
 $enlaces       = $meta['links'];
 $video_trailer = isset( $meta['video_trailer'] ) ? $meta['video_trailer'] : null;
+
+// Trailer display mode: "normal" (default) is the oEmbed's own play button, above. "background"
+// autoplays muted/looped with no chrome, like the homepage reel's hero card (front-page.php) —
+// click anywhere on it to pause/resume (initProjectTrailerToggle(), app.js) via the YouTube
+// IFrame postMessage API (enablejsapi=1 below). Only wired up for YouTube; a Vimeo trailer set to
+// "background" just falls back to the normal embed since there's no established muted-loop
+// pattern for Vimeo in this theme yet.
+$video_trailer_mode = isset( $meta['video_trailer_mode'] ) ? $meta['video_trailer_mode'] : 'normal';
+$video_trailer_bg   = null;
+if ( 'background' === $video_trailer_mode && ! empty( $video_trailer ) ) {
+	$video_trailer_url = get_field( 'video_trailer', get_the_ID(), false ); // raw URL, not the formatted oEmbed HTML in $video_trailer above.
+	$video_trailer_id  = $video_trailer_url ? jrsp_parse_video_url( $video_trailer_url ) : null;
+	if ( $video_trailer_id && 'youtube' === $video_trailer_id['platform'] ) {
+		$video_trailer_bg = 'https://www.youtube.com/embed/' . $video_trailer_id['id']
+			. '?autoplay=1&mute=1&loop=1&playlist=' . $video_trailer_id['id']
+			. '&playsinline=1&rel=0&controls=0&modestbranding=1&iv_load_policy=3&disablekb=1&fs=0&enablejsapi=1';
+	}
+}
+
 $video_preview = isset( $meta['preview']['preview_video'] ) ? $meta['preview']['preview_video'] : null;
-$gif_preview   = isset( $meta['gif_preview'] ) ? $meta['gif_preview'] : null;
 $tags          = get_the_tags();
 $page_sections = isset( $meta['page_sections'] ) ? $meta['page_sections'] : [];
 $accolades     = isset( $meta['preview']['preview_accolades'] ) && is_array( $meta['preview']['preview_accolades'] ) ? $meta['preview']['preview_accolades'] : [];
@@ -52,16 +70,7 @@ $has_tabs = count( $disciplines ) > 1;
 						<span class="icon is-small"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></span>
 						<span>All work</span>
 					</a>
-					<?php if ( ! empty( $accolades ) ) : ?>
-					<div class="showcase-accolades is-flex is-align-items-center is-flex-wrap-wrap is-gap-2">
-						<?php foreach ( $accolades as $accolade ) :
-							$award_image = $accolade['image'] ?? null;
-							if ( ! $award_image ) continue;
-						?>
-						<img src="<?php echo esc_url( $award_image['url'] ); ?>" alt="<?php echo esc_attr( $award_image['alt'] ?: $award_image['title'] ); ?>" width="<?php echo (int) $award_image['width']; ?>" height="<?php echo (int) $award_image['height']; ?>" data-no-lazy="1">
-						<?php endforeach; ?>
-					</div>
-					<?php endif; ?>
+					
 					<h1 class="title mb-0 is-size-2 is-size-1-desktop canela-font">
 					<?php the_title(); ?>
 				</h1>
@@ -97,16 +106,31 @@ $has_tabs = count( $disciplines ) > 1;
 						<?php endforeach; ?>
 					</div>
 				<?php endif; ?>
+				<?php if ( ! empty( $accolades ) ) : ?>
+					<div class="showcase-accolades is-flex is-align-items-center is-flex-wrap-wrap is-gap-2">
+						<?php foreach ( $accolades as $accolade ) :
+							$award_image = $accolade['image'] ?? null;
+							if ( ! $award_image ) continue;
+						?>
+						<img src="<?php echo esc_url( $award_image['url'] ); ?>" alt="<?php echo esc_attr( $award_image['alt'] ?: $award_image['title'] ); ?>" width="<?php echo (int) $award_image['width']; ?>" height="<?php echo (int) $award_image['height']; ?>" data-no-lazy="1">
+						<?php endforeach; ?>
+					</div>
+					<?php endif; ?>
 			</div>
 			<div class="column project-feature-thing">
-				<?php if ( ! is_null( $video_trailer ) && ! empty( $video_trailer ) ) : ?>
+				<?php if ( $video_trailer_bg ) : ?>
+					<div class="embed-container project-trailer-bg-wrap is-aspect-ratio-16by9">
+						<iframe class="project-trailer-bg" src="<?php echo esc_url( $video_trailer_bg ); ?>" title="" tabindex="-1" aria-hidden="true" allow="autoplay; encrypted-media"></iframe>
+						<button type="button" class="project-trailer-toggle is-overlay" aria-label="Pause video" aria-pressed="true">
+							<span class="icon is-large"><i class="fa-solid fa-pause" aria-hidden="true"></i></span>
+						</button>
+					</div>
+				<?php elseif ( ! is_null( $video_trailer ) && ! empty( $video_trailer ) ) : ?>
 					<div class="embed-container is-aspect-ratio-16by9">
 						<?php echo $video_trailer; ?>
 					</div>
 				<?php elseif ( ! is_null( $video_preview ) && ! empty( $video_preview ) ) : ?>
 					<video autoplay="" loop="" muted="" src="<?php echo esc_url( $video_preview ); ?>" poster="<?php echo esc_url( get_the_post_thumbnail_url( get_the_ID(), 'full' ) ); ?>" loading="lazy" oncontextmenu="return false;"></video>
-				<?php elseif ( ! is_null( $gif_preview ) && ! empty( $gif_preview ) ) : ?>
-					<img src="<?php echo esc_url( $gif_preview ); ?>" alt="Jose Striedinger portfolio <?php echo the_title_attribute(); ?>" loading="lazy">
 					<?php
 					else :
 						the_post_thumbnail();

@@ -4,7 +4,6 @@ const tl = gsap.timeline();
 
 //set toop-section defaults.
 gsap.set( '.anim-bottom-top .column > *', { autoAlpha: 0 } )
-gsap.set( '#projects-grid > *', { autoAlpha: 0 } )
 
 // Front-page hero intro: start hidden so nothing flashes once the loading overlay fades.
 const heroReducedMotion = window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches
@@ -13,42 +12,6 @@ if ( ! heroReducedMotion ) {
 	gsap.set( [ heroTextTargets, '.home .intro-video', '.home .intro-image', '.home .navbar .navbar-item' ], { autoAlpha: 0 } )
 }
 
-
-const getProjects = async (cat, projectsNode) => {
-	const fetchData = new FormData()
-	fetchData.append( 'action', 'get_projects' )
-	fetchData.append( 'nonce', jrsp_ajax.nonce )
-	fetchData.append( 'category', cat )
-	projectsNode.classList.add("is-loading")
-	let response = await fetch( jrsp_ajax.ajaxurl, {
-		method: 'POST',
-		credentials: 'same-origin',
-		body: fetchData,
-	} )
-		.then( ( response ) => response.json() )
-
-	//lets map the course preview data
-	if ( response.success ) {
-		projectsNode.innerHTML = ''
-		//const buyNowBtn = coursesData.cta_text
-		const projectsData = response.data;
-		//Lets get course preview data ready when click
-		[ ...projectsData ].forEach( ( projectData ) => {
-
-			let projectHtml = `<a href="${projectData.permalink}" title="${projectData.name}" class="has-card ${projectData.grid_dir}">
-													<article class="card project" style="background-image: url(${projectData.image})" >
-															<div class="card-content">
-																	<h3 class="is-size-5 ${projectData.grid_dir == 'horizontal' ? 'is-size-3-widescreen' : ''}">${projectData.name}</h3>
-																	<p class="link is-size-7 has-tiny-margin-top is-hidden-desktop">Read more</p>
-															</div>
-													</article>
-													</a>`;
-			projectsNode.innerHTML += projectHtml
-		} )
-		projectsNode.classList.remove("is-loading")
-		tl.add(gsap.fromTo("#projects-grid article", {autoAlpha: 0, y: 120}, {autoAlpha: 1, y: 0, duration: 1,stagger: 0.15}));
-	}
-}
 
 // Video hover functionality
 const initVideoHover = () => {
@@ -437,6 +400,32 @@ const initReelEmbed = () => {
 	} )
 }
 
+// Single-project "Background" trailer mode (single-project.php: `video_trailer_mode` ACF field).
+// Same muted/looped/chrome-off YouTube embed as the hero reel, but with no separate "watch" button
+// — the whole card is the click target, toggling play/pause in place via the YouTube IFrame
+// postMessage API (the iframe's src carries `enablejsapi=1`; no need to load the full iframe_api.js
+// just to send a command). The button's icon/aria flip to reflect state, since there's no native
+// UI to show it once `controls=0` on the embed itself.
+const initProjectTrailerToggle = () => {
+	const toggle = document.querySelector( '.project-trailer-toggle' )
+	const iframe = document.querySelector( '.project-trailer-bg' )
+	if ( ! toggle || ! iframe ) return
+
+	let playing = true
+	const icon = toggle.querySelector( '.icon i' )
+
+	toggle.addEventListener( 'click', () => {
+		playing = ! playing
+		iframe.contentWindow.postMessage(
+			JSON.stringify( { event: 'command', func: playing ? 'playVideo' : 'pauseVideo', args: [] } ),
+			'https://www.youtube.com'
+		)
+		icon.className = playing ? 'fa-solid fa-pause' : 'fa-solid fa-play'
+		toggle.setAttribute( 'aria-label', playing ? 'Pause video' : 'Play video' )
+		toggle.setAttribute( 'aria-pressed', String( playing ) )
+	} )
+}
+
 const initHeroIntro = () => {
 	// Reduced motion: no intro, and hold the background reel on its first frame.
 	if ( heroReducedMotion ) {
@@ -581,6 +570,7 @@ document.addEventListener('DOMContentLoaded', () => {
 	initAnalyticsClicks();
 	initHeroReel(); // starts the reel at page load, not after the loading screen
 	initReelEmbed();
+	initProjectTrailerToggle();
 	// Initialize loading screen first
 	initLoadingScreen();
 });

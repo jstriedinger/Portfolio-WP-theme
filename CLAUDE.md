@@ -48,14 +48,14 @@ Custom WordPress theme, no separate plugin — all shortcodes, AJAX handlers, an
 Filtered by WordPress tags (not categories). All metadata comes from ACF (`get_fields()`). ACF field definitions are version-controlled in `acf-json/`.
 
 **`preview` group** (drives the front-page project cards):
-- `preview_video` — mp4 URL; plays on hover (`has-video`) or auto-plays (`video_only`)
+- `preview_video` — mp4 URL; plays on hover (`has-video`)
 - `preview_role`, `preview_tech` — row text; `preview_tech` is a multi-select of devicon slugs (`unity-plain`, `unrealengine-original`, `javascript-plain`, `php-plain`)
 - `preview_accolades` — repeater of `{image, text}`. The image shows beside the title on the front-page `[projects_grid]` rows and above it on the project page (as before); the text additionally renders as a glowing award badge on `[selected_projects]` rows (see below) — an entry with no text just skips that badge
 - `external_link` — overrides the card `<a>` href
 - `without_link` — renders card with no anchor at all
 - `preview_body` (wysiwyg), `preview_tags` (repeater of freeform text) — used only by the `[selected_projects]` rows (see below), not by `[projects_grid]`/`[projects_grid_small]`
 
-**Single project page** (`single-project.php`) fields: `summary`, `links` (repeater of platform URLs — Steam/Epic/itch.io detected by URL string), `video_trailer` (oEmbed), `gif_preview`, `page_sections` (repeater of `{section_id, label, children}` — drives the "On this page" sidebar nav, Bulma's `menu` component; see below).
+**Single project page** (`single-project.php`) fields: `summary`, `links` (repeater of platform URLs — Steam/Epic/itch.io detected by URL string), `video_trailer` (oEmbed), `video_trailer_mode` (select, `normal`/`background`, default `normal` — only matters when `video_trailer` is set), `page_sections` (repeater of `{section_id, label, children}` — drives the "On this page" sidebar nav, Bulma's `menu` component; see below). Feature-column fallback order: `video_trailer` → `preview.preview_video` (mp4) → featured image (there used to be a fourth fallback, a `gif_preview` image field, between those last two — removed once an audit found zero projects, published or draft, had ever set it). `video_trailer_mode = background` only changes how the trailer itself renders, not that order: same muted/looped/chrome-off embed as the front page's hero reel (`reel_video`, below), but with no separate "watch" overlay button — the whole card is the click target, toggling play/pause in place via the YouTube IFrame postMessage API (`initProjectTrailerToggle()`, `app.js`; the embed's `src` carries `enablejsapi=1` for this, no need to load the full `iframe_api.js`). Only wired up for YouTube — a Vimeo trailer set to `background` just falls back to `normal` since there's no established muted-loop pattern for Vimeo here. Reads the field's raw URL via `get_field( 'video_trailer', get_the_ID(), false )` rather than `get_fields()`'s formatted oEmbed HTML, since it needs the bare video ID (`jrsp_parse_video_url()`) to build the autoplay/mute/loop query string by hand — same reason `front-page.php`'s `reel_video` does it this way, below.
 
 **Discipline tabs** (single-project.php): not an ACF field — `parse_blocks(post_content)` scans for top-level `core/group` blocks whose HTML anchor is `engineering` or `design`. Two matches → Bulma `.tabs` bar, JS shows one panel at a time; one or none → plain content, no tabs.
 
@@ -96,10 +96,6 @@ Filtered by WordPress tags (not categories). All metadata comes from ACF (`get_f
 
 **Rule for new shortcodes**: the function only queries data and `include`s a `template-parts/*.php` file — no markup/logic inline in `functions.php`.
 
-### AJAX
-
-`get_projects` action (`wp_ajax_get_projects` / `wp_ajax_nopriv_get_projects`) — nonce-protected, accepts `category` (tag slug or `0` for all). Used by a legacy JS grid, still wired up.
-
 ### Tracking
 
 `header.php` injects the Microsoft Clarity tag, gated by:
@@ -118,8 +114,9 @@ Current event names: `reel_watch`, `project_trailer_click`, `project_view_click`
 
 Present in the repo but not reachable from current live markup — don't assume it's load-bearing, and don't be surprised it does nothing when triggered:
 - `initReelModal()` / `initReelVideo()` in `app.js` — no `.reel-box` element exists in any template anymore.
-- The old `getProjects()` AJAX fetch + `#projects-grid` rendering path in `app.js`, and the `get_projects` AJAX action itself — superseded by the server-rendered shortcodes, kept wired for now.
 - `src/sass/_elements.scss` — comment-only, no actual rules (stripped when the front page was rewritten; re-add per-selector with Bulma first if a template needing it comes back).
+
+The old `getProjects()` AJAX fetch + `#projects-grid` rendering path in `app.js`, and the `get_projects` AJAX action/`grid_dir` ACF field it read in `functions.php`, were removed outright (not just left unwired) once an audit confirmed nothing on the live site calls `get_projects` and no template has a `#projects-grid` element — the server-rendered shortcodes replaced it entirely. `wp_localize_script('jrsp-js', 'jrsp_ajax', ...)` stays, since it still carries `track_enabled` for the GA4 click tracking below; only the `ajaxurl`/`nonce` keys that handler needed were dropped.
 
 ## JS architecture (`src/js/app.js`)
 

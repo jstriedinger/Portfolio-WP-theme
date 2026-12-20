@@ -361,12 +361,12 @@
             "height": ""
         },
         {
-            "key": "field_642524a9014f5",
-            "label": "GIF preview",
-            "name": "gif_preview",
+            "key": "field_6f2a3b4c5d6e7",
+            "label": "Video trailer display",
+            "name": "video_trailer_mode",
             "aria-label": "",
-            "type": "image",
-            "instructions": "",
+            "type": "select",
+            "instructions": "Only applies when Video trailer above is a YouTube video. Normal: visitor presses play. Background: autoplays muted and looped, like the homepage reel \u2014 click it to pause\/play.",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -374,16 +374,17 @@
                 "class": "",
                 "id": ""
             },
-            "return_format": "url",
-            "library": "all",
-            "min_width": "",
-            "min_height": "",
-            "min_size": "",
-            "max_width": "",
-            "max_height": "",
-            "max_size": "",
-            "mime_types": ".gif",
-            "preview_size": "medium"
+            "choices": {
+                "normal": "Normal (click to play)",
+                "background": "Background (auto-playing loop)"
+            },
+            "default_value": "normal",
+            "return_format": "value",
+            "multiple": 0,
+            "allow_null": 0,
+            "ui": 0,
+            "ajax": 0,
+            "placeholder": ""
         },
         {
             "key": "field_682e480a0010",

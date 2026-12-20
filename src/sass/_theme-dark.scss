@@ -876,6 +876,46 @@ body:not(.theme-light) {
 		}
 	}
 
+	// "Background" trailer mode (single-project.php: `video_trailer_mode` ACF field) — same
+	// muted/looped/chrome-off embed as the hero reel (.reel-bg-embed above), but no separate
+	// "watch" button: the whole card is the click target, toggling play/pause in place
+	// (initProjectTrailerToggle(), app.js).
+	.project-trailer-bg-wrap {
+		position: relative;
+	}
+
+	.project-trailer-bg {
+		pointer-events: none;
+	}
+
+	.project-trailer-toggle {
+		border: 0;
+		background: transparent;
+		cursor: pointer;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		opacity: 0;
+		transition: opacity 0.25s ease, background-color 0.25s ease;
+
+		.icon {
+			pointer-events: none; // the whole <button> is the click target
+			color: $dk-ink;
+		}
+	}
+
+	.project-trailer-bg-wrap:hover .project-trailer-toggle,
+	.project-trailer-toggle:focus-visible {
+		opacity: 1;
+		background: rgba($dk-bg-1, 0.35);
+	}
+
+	@media (hover: none) {
+		.project-trailer-toggle {
+			opacity: 1;
+		}
+	}
+
 	// About page photo (featured image) fills its 3:4 Bulma ratio box with the card radius.
 	#about-hero .image img {
 		width: 100%;

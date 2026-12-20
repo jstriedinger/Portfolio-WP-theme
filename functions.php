@@ -120,8 +120,6 @@ function jrsp_scripts() {
 		'jrsp-js',
 		'jrsp_ajax',
 		array(
-			'ajaxurl'       => site_url() . '/wp-admin/admin-ajax.php',
-			'nonce'         => wp_create_nonce( 'ajax-jrsp-nonce' ),
 			// Same self-exclusion as the Clarity tag in header.php: Jose's own admin browsing,
 			// and any non-production environment, never sends GA4 click events.
 			'track_enabled' => ( ! current_user_can( 'administrator' ) && wp_get_environment_type() === 'production' ) ? '1' : '',
@@ -130,60 +128,6 @@ function jrsp_scripts() {
 
 }
 add_action( 'wp_enqueue_scripts', 'jrsp_scripts' );
-
-/**
- * Legacy AJAX handler for the old JS-driven project grid.
- * The current grid uses the [projects_grid] shortcode (server-rendered).
- * Kept for backwards compatibility — do not remove.
- */
-function get_projects() {
-	if ( ! wp_verify_nonce( $_POST['nonce'], 'ajax-jrsp-nonce' ) ) {
-		wp_send_json_error( 'Failed nonce check', 403 ); // received by JS as 'string'
-	}
-	if ( ! isset( $_POST['category'] ) ) {
-		wp_send_json_error( 'Category can not be empty', 403 );
-	}
-
-	$category = sanitize_text_field( $_POST['category'] );
-
-	$args = array(
-		'post_type'      => 'project',
-		'posts_per_page' => -1,
-	);
-	if ( $category !== '0' ) {
-		$args['tag'] = $category;
-	}
-
-	$loop          = new WP_Query( $args );
-	$projects_info = array();
-	$success       = false;
-
-	if ( $loop->have_posts() ) {
-		$success = true;
-		while ( $loop->have_posts() ) {
-			$loop->the_post();
-
-			$project_info              = array();
-			$project_info['permalink'] = get_permalink();
-			$project_info['id']        = get_the_ID();
-			$project_info['name']      = get_the_title();
-			$project_info['image']     = get_the_post_thumbnail_url( get_the_ID(), 'full' );
-			$project_info['grid_dir']  = get_field( 'grid_dir' );
-			array_push( $projects_info, $project_info );
-		}
-	}
-	wp_reset_postdata();
-	echo wp_json_encode(
-		array(
-			'success' => $success,
-			'data'    => $projects_info,
-		)
-	);
-	wp_die();
-}
-
-add_action( 'wp_ajax_nopriv_get_projects', 'get_projects' );
-add_action( 'wp_ajax_get_projects', 'get_projects' );
 
 // Projects Grid Masonry Shortcode
 function projects_grid_masonry_shortcode($atts) {

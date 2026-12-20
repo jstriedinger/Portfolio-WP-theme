@@ -16,14 +16,13 @@
 			continue;
 		}
 
-		$preview_video      = $project_meta['preview']['preview_video'] ?? null;
-		$preview_role       = $project_meta['preview']['preview_role'] ?? null;
-		$preview_desc       = $project_meta['preview']['preview_desc'] ?? null;
-		$preview_only_video = $project_meta['preview']['video_only'] ?? false;
-		$external_link      = ! empty( $project_meta['preview']['external_link'] )
-							   ? $project_meta['preview']['external_link']
-							   : get_permalink( $project->ID );
-		$without_link       = $project_meta['preview']['without_link'] ?? false;
+		$preview_video = $project_meta['preview']['preview_video'] ?? null;
+		$preview_role  = $project_meta['preview']['preview_role'] ?? null;
+		$preview_desc  = $project_meta['preview']['preview_desc'] ?? null;
+		$external_link = ! empty( $project_meta['preview']['external_link'] )
+						   ? $project_meta['preview']['external_link']
+						   : get_permalink( $project->ID );
+		$without_link  = $project_meta['preview']['without_link'] ?? false;
 
 		$preview_tech = $project_meta['preview']['preview_tech'] ?? [];
 		if ( ! is_array( $preview_tech ) ) {
@@ -32,10 +31,7 @@
 
 		// Video class lives on the whole row, not just the media box — hovering
 		// anywhere in the row (including the text side) plays it.
-		$video_class = '';
-		if ( $preview_video ) {
-			$video_class = $preview_only_video ? 'only-video' : 'has-video';
-		}
+		$video_class = $preview_video ? 'has-video' : '';
 	?>
 	<div class="showcase-row columns is-variable is-8 <?= esc_attr( $video_class ) ?>" <?= $preview_video ? 'data-video="' . esc_url( $preview_video ) . '"' : '' ?>>
 		<div class="column is-half">
