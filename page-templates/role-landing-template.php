@@ -53,18 +53,15 @@ $hero_intro    = get_field( 'hero_intro', $page_id );
 $hero_name     = get_field( 'hero_name', $page_id ) ?: 'Jose Rafael Striedinger';
 $hero_tagline  = get_field( 'hero_tagline', $page_id ) ?: 'Gameplay engineer and designer.';
 
-// Reel video: same logic/markup as front-page.php — see that file's own comment for why.
+// Reel video (YouTube or Vimeo): same logic/markup as front-page.php — see that file's own
+// comment for why.
 $reel_video_url = get_field( 'reel_video', $page_id );
 $reel_video     = $reel_video_url ? jrsp_parse_video_url( $reel_video_url ) : null;
-$reel_embed_url = ( $reel_video && 'youtube' === $reel_video['platform'] )
-	? 'https://www.youtube.com/embed/' . $reel_video['id'] . '?rel=0'
+$reel_embed_url = $reel_video
+	? $reel_video['embed_url'] . ( 'youtube' === $reel_video['platform'] ? '?rel=0' : '' )
 	: '';
-$reel_bg_embed  = $reel_embed_url
-	? 'https://www.youtube.com/embed/' . $reel_video['id']
-		. '?autoplay=1&mute=1&loop=1&playlist=' . $reel_video['id']
-		. '&playsinline=1&rel=0&controls=0&modestbranding=1&iv_load_policy=3&disablekb=1&fs=0'
-	: '';
-$reel_card_poster = $reel_poster ?: ( $reel_video ? 'https://i.ytimg.com/vi/' . $reel_video['id'] . '/hqdefault.jpg' : '' );
+$reel_bg_embed  = jrsp_get_reel_bg_embed_url( $reel_video );
+$reel_card_poster = $reel_poster ?: ( $reel_video['thumbnail'] ?? '' );
 
 $about_page = get_page_by_path( 'about-me' );
 $about_url  = $about_page ? get_permalink( $about_page ) : home_url( '/about-me/' );

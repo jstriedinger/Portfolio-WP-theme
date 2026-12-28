@@ -12,28 +12,25 @@ $hero_intro    = get_field( 'hero_intro', $front_page_id );
 $hero_name     = get_field( 'hero_name', $front_page_id ) ?: 'Jose Rafael Striedinger';
 $hero_tagline  = get_field( 'hero_tagline', $front_page_id ) ?: 'Gameplay engineer and designer.';
 
-// Reel video (ACF `reel_video`, a YouTube URL — the only video for this card, no separate
-// ambient-loop file): if not set, that hero column is just empty — no image fallback. The
-// hero's right-hand column itself never autoplays the real video (with sound) — it shows a
+// Reel video (ACF `reel_video`, a YouTube or Vimeo URL — the only video for this card, no
+// separate ambient-loop file): if not set, or the URL isn't recognized by
+// jrsp_parse_video_url(), that hero column is just empty — no image fallback. The hero's
+// right-hand column itself never autoplays the real video (with sound) — it shows a
 // muted/looping/autoplaying embed of the same video, with every bit of chrome turned off
-// (controls, related videos, captions icon, fullscreen, keyboard capture) via query params,
-// behind a "Watch reel" button that opens the real, unmuted video in the shared trailer modal
-// (template-parts/video-modal.php, initVideoModal() in app.js). jrsp_parse_video_url() gives
-// the bare video ID.
+// (controls, related videos, captions icon, fullscreen, keyboard capture) via
+// jrsp_get_reel_bg_embed_url() (functions.php — platform-specific query params), behind a
+// "Watch reel" button that opens the real, unmuted video in the shared trailer modal
+// (template-parts/video-modal.php, initVideoModal() in app.js).
 $reel_video_url = get_field( 'reel_video', $front_page_id );
 $reel_video     = $reel_video_url ? jrsp_parse_video_url( $reel_video_url ) : null;
-$reel_embed_url = ( $reel_video && 'youtube' === $reel_video['platform'] )
-	? 'https://www.youtube.com/embed/' . $reel_video['id'] . '?rel=0'
+$reel_embed_url = $reel_video
+	? $reel_video['embed_url'] . ( 'youtube' === $reel_video['platform'] ? '?rel=0' : '' )
 	: '';
-$reel_bg_embed  = $reel_embed_url
-	? 'https://www.youtube.com/embed/' . $reel_video['id']
-		. '?autoplay=1&mute=1&loop=1&playlist=' . $reel_video['id']
-		. '&playsinline=1&rel=0&controls=0&modestbranding=1&iv_load_policy=3&disablekb=1&fs=0'
-	: '';
-// Site's own featured image if set, else YouTube's own thumbnail for this video (every public
-// YouTube video has one) — either way the card never has to wait on an empty box while the mp4
-// loads or the YouTube embed's own player boots up.
-$reel_card_poster = $reel_poster ?: ( $reel_video ? 'https://i.ytimg.com/vi/' . $reel_video['id'] . '/hqdefault.jpg' : '' );
+$reel_bg_embed  = jrsp_get_reel_bg_embed_url( $reel_video );
+// Site's own featured image if set, else the platform's own thumbnail for this video
+// (jrsp_parse_video_url() fetches Vimeo's via its API, YouTube's is a predictable URL) —
+// either way the card never has to wait on an empty box while the embed's own player boots up.
+$reel_card_poster = $reel_poster ?: ( $reel_video['thumbnail'] ?? '' );
 // About me page, found by slug (the one page-about-me.php applies to) so the URL is never hardcoded.
 $about_page    = get_page_by_path( 'about-me' );
 $about_url     = $about_page ? get_permalink( $about_page ) : home_url( '/about-me/' );

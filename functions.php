@@ -307,6 +307,25 @@ function jrsp_parse_video_url( $url ) {
     );
 }
 
+// Builds the hero reel's muted/looping/chrome-off "ambient" embed URL (the one that autoplays
+// behind the "Watch reel" button on front-page.php/role-landing-template.php) from
+// jrsp_parse_video_url()'s return — YouTube and Vimeo need different query params to get the
+// same effect, since neither has a single flag that means "autoplay, muted, looped, no chrome"
+// except Vimeo's own `background=1`, which already implies all three but is given the explicit
+// flags too so the behaviour doesn't silently change if Vimeo's own defaults ever do.
+function jrsp_get_reel_bg_embed_url( $video ) {
+    if ( ! $video ) {
+        return '';
+    }
+
+    if ( 'vimeo' === $video['platform'] ) {
+        return $video['embed_url'] . '?background=1&autoplay=1&muted=1&loop=1&playsinline=1';
+    }
+
+    return $video['embed_url'] . '?autoplay=1&mute=1&loop=1&playlist=' . $video['id']
+        . '&playsinline=1&rel=0&controls=0&modestbranding=1&iv_load_policy=3&disablekb=1&fs=0';
+}
+
 // Finds whichever published page has the "All Projects" template (page-templates/projects-template.php)
 // assigned in wp-admin, so the "More projects" button (selected-projects.php) doesn't need its URL
 // hardcoded or kept in sync by hand. Falls back to /projects if no page has the template yet.
