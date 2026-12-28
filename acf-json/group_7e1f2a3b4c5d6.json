@@ -1,0 +1,332 @@
+{
+    "key": "group_7e1f2a3b4c5d6",
+    "title": "Project Showcase",
+    "fields": [
+        {
+            "key": "field_7f1a2b3c4d5e1",
+            "label": "Game work projects",
+            "name": "game_work_projects",
+            "aria-label": "",
+            "type": "repeater",
+            "instructions": "Pick projects, in order. Turn on \"Override role\/description\" per row to show and use this row's own Role\/Description instead of the project's own Preview role\/Preview body.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "layout": "block",
+            "pagination": 0,
+            "min": 0,
+            "max": 0,
+            "collapsed": "field_7f1a2b3c4d5e2",
+            "button_label": "Add project",
+            "rows_per_page": 20,
+            "sub_fields": [
+                {
+                    "key": "field_7f1a2b3c4d5e2",
+                    "label": "Project",
+                    "name": "project",
+                    "aria-label": "",
+                    "type": "post_object",
+                    "instructions": "",
+                    "required": 1,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "post_type": [
+                        "project"
+                    ],
+                    "post_status": [
+                        "publish"
+                    ],
+                    "taxonomy": [],
+                    "return_format": "object",
+                    "multiple": 0,
+                    "allow_null": 0,
+                    "ui": 1,
+                    "parent_repeater": "field_7f1a2b3c4d5e1"
+                },
+                {
+                    "key": "field_7f1a2b3c4d5e3",
+                    "label": "Override role\/description",
+                    "name": "override",
+                    "aria-label": "",
+                    "type": "true_false",
+                    "instructions": "When on, the Role\/Description fields below replace this project's own Preview role\/Preview body for this section.",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "message": "",
+                    "default_value": 0,
+                    "ui": 1,
+                    "ui_on_text": "",
+                    "ui_off_text": "",
+                    "parent_repeater": "field_7f1a2b3c4d5e1"
+                },
+                {
+                    "key": "field_7f1a2b3c4d5e4",
+                    "label": "Role (override)",
+                    "name": "role_override",
+                    "aria-label": "",
+                    "type": "text",
+                    "instructions": "",
+                    "required": 0,
+                    "conditional_logic": [
+                        [
+                            {
+                                "field": "field_7f1a2b3c4d5e3",
+                                "operator": "==",
+                                "value": "1"
+                            }
+                        ]
+                    ],
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "default_value": "",
+                    "maxlength": "",
+                    "placeholder": "",
+                    "prepend": "",
+                    "append": "",
+                    "parent_repeater": "field_7f1a2b3c4d5e1"
+                },
+                {
+                    "key": "field_7f1a2b3c4d5e5",
+                    "label": "Description (override)",
+                    "name": "description_override",
+                    "aria-label": "",
+                    "type": "wysiwyg",
+                    "instructions": "",
+                    "required": 0,
+                    "conditional_logic": [
+                        [
+                            {
+                                "field": "field_7f1a2b3c4d5e3",
+                                "operator": "==",
+                                "value": "1"
+                            }
+                        ]
+                    ],
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "default_value": "",
+                    "tabs": "all",
+                    "toolbar": "basic",
+                    "media_upload": 0,
+                    "delay": 0,
+                    "parent_repeater": "field_7f1a2b3c4d5e1"
+                }
+            ]
+        },
+        {
+            "key": "field_8f4a5b6c7d8e1",
+            "label": "Show \"More projects\" button (game work)",
+            "name": "show_more_projects_button",
+            "aria-label": "",
+            "type": "true_false",
+            "instructions": "Shows the \"More projects\" button after this section's rows, linking to the \/projects page.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "message": "",
+            "default_value": 1,
+            "ui": 1,
+            "ui_on_text": "",
+            "ui_off_text": ""
+        },
+        {
+            "key": "field_7f1a2b3c4d5e6",
+            "label": "Non-game work projects",
+            "name": "non_game_work_projects",
+            "aria-label": "",
+            "type": "repeater",
+            "instructions": "Pick projects, in order. Turn on \"Override role\/description\" per row to show and use this row's own Role\/Description instead of the project's own Preview role\/Preview body.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "layout": "block",
+            "pagination": 0,
+            "min": 0,
+            "max": 0,
+            "collapsed": "field_7f1a2b3c4d5e7",
+            "button_label": "Add project",
+            "rows_per_page": 20,
+            "sub_fields": [
+                {
+                    "key": "field_7f1a2b3c4d5e7",
+                    "label": "Project",
+                    "name": "project",
+                    "aria-label": "",
+                    "type": "post_object",
+                    "instructions": "",
+                    "required": 1,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "post_type": [
+                        "project"
+                    ],
+                    "post_status": [
+                        "publish"
+                    ],
+                    "taxonomy": [],
+                    "return_format": "object",
+                    "multiple": 0,
+                    "allow_null": 0,
+                    "ui": 1,
+                    "parent_repeater": "field_7f1a2b3c4d5e6"
+                },
+                {
+                    "key": "field_7f1a2b3c4d5e8",
+                    "label": "Override role\/description",
+                    "name": "override",
+                    "aria-label": "",
+                    "type": "true_false",
+                    "instructions": "When on, the Role\/Description fields below replace this project's own Preview role\/Preview body for this section.",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "message": "",
+                    "default_value": 0,
+                    "ui": 1,
+                    "ui_on_text": "",
+                    "ui_off_text": "",
+                    "parent_repeater": "field_7f1a2b3c4d5e6"
+                },
+                {
+                    "key": "field_7f1a2b3c4d5e9",
+                    "label": "Role (override)",
+                    "name": "role_override",
+                    "aria-label": "",
+                    "type": "text",
+                    "instructions": "",
+                    "required": 0,
+                    "conditional_logic": [
+                        [
+                            {
+                                "field": "field_7f1a2b3c4d5e8",
+                                "operator": "==",
+                                "value": "1"
+                            }
+                        ]
+                    ],
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "default_value": "",
+                    "maxlength": "",
+                    "placeholder": "",
+                    "prepend": "",
+                    "append": "",
+                    "parent_repeater": "field_7f1a2b3c4d5e6"
+                },
+                {
+                    "key": "field_7f1a2b3c4d5ea",
+                    "label": "Description (override)",
+                    "name": "description_override",
+                    "aria-label": "",
+                    "type": "wysiwyg",
+                    "instructions": "",
+                    "required": 0,
+                    "conditional_logic": [
+                        [
+                            {
+                                "field": "field_7f1a2b3c4d5e8",
+                                "operator": "==",
+                                "value": "1"
+                            }
+                        ]
+                    ],
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "default_value": "",
+                    "tabs": "all",
+                    "toolbar": "basic",
+                    "media_upload": 0,
+                    "delay": 0,
+                    "parent_repeater": "field_7f1a2b3c4d5e6"
+                }
+            ]
+        },
+        {
+            "key": "field_6d1a2b3c4d5e4",
+            "label": "Show \"More projects\" button (non-game work)",
+            "name": "show_more_projects_button_other",
+            "aria-label": "",
+            "type": "true_false",
+            "instructions": "Shows the \"More projects\" button after this section's rows, linking to the \/projects page.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "message": "",
+            "default_value": 1,
+            "ui": 1,
+            "ui_on_text": "",
+            "ui_off_text": ""
+        }
+    ],
+    "location": [
+        [
+            {
+                "param": "page_type",
+                "operator": "==",
+                "value": "front_page"
+            }
+        ],
+        [
+            {
+                "param": "post_template",
+                "operator": "==",
+                "value": "page-templates\/role-landing-template.php"
+            }
+        ]
+    ],
+    "menu_order": 0,
+    "position": "normal",
+    "style": "default",
+    "label_placement": "top",
+    "instruction_placement": "label",
+    "hide_on_screen": "",
+    "active": true,
+    "description": "",
+    "show_in_rest": 0,
+    "modified": 1798495621
+}

@@ -34,6 +34,34 @@ $reel_card_poster = $reel_poster ?: ( $reel_video['thumbnail'] ?? '' );
 // About me page, found by slug (the one page-about-me.php applies to) so the URL is never hardcoded.
 $about_page    = get_page_by_path( 'about-me' );
 $about_url     = $about_page ? get_permalink( $about_page ) : home_url( '/about-me/' );
+
+// "Selected work" is split into two independently curated sections — game work and non-game
+// work — both reading `game_work_projects`/`non_game_work_projects` plus their matching
+// `show_more_projects_button`/`show_more_projects_button_other` toggles, all four living in
+// their own separate ACF group (acf-json/group_7e1f2a3b4c5d6.json, "Project Showcase"), not this
+// page's own group — its location rule shows it here and on the Role Landing template
+// (page-templates/role-landing-template.php), so both edit/render the exact same field shape
+// without duplicating the definition. Each repeater
+// row is `{project, override, role_override, description_override}` — see
+// template-parts/selected-projects.php (full-row "game work" style) and
+// template-parts/selected-projects-grid.php (3-column "non-game work" style) for the
+// override-vs-fallback rendering logic, shared with Role Landing. Each section has its own
+// editable heading (defined on this page's own group); non-game work only renders if it has rows.
+$selected_projects_title       = get_field( 'selected_projects_title', $front_page_id ) ?: 'Selected game work';
+$selected_projects_other_title = get_field( 'selected_projects_other_title', $front_page_id ) ?: 'Selected non-game work';
+$game_work_rows                = get_field( 'game_work_projects', $front_page_id ) ?: [];
+$show_more_button_game         = get_field( 'show_more_projects_button', $front_page_id );
+$non_game_work_rows            = get_field( 'non_game_work_projects', $front_page_id ) ?: [];
+$show_more_button_other        = get_field( 'show_more_projects_button_other', $front_page_id );
+
+// Third, independently optional section: small itch.io / game-jam entries, not `project`
+// posts — same `game_jams` group field shape as page-templates/role-landing-template.php,
+// rendered via the same template-parts/game-jam-projects.php. Skipped entirely when
+// `game_jams.projects` has no rows.
+$game_jams            = get_field( 'game_jams', $front_page_id );
+$game_jam_rows        = $game_jams['projects'] ?? [];
+$game_jams_heading    = $game_jams['heading'] ?? '';
+$game_jams_subheading = $game_jams['subheading'] ?? '';
 ?>
 
 <section class="section intro pt-0 is-relative" id="top-section">
@@ -83,11 +111,41 @@ $about_url     = $about_page ? get_permalink( $about_page ) : home_url( '/about-
 
 <section class="section" id="projects-section">
 	<div class="container is-max-widescreen">
-		<h2 class="title is-2 canela-font has-text-centered">Selected work</h2>
-		<?php echo do_shortcode( '[selected_projects]' ); ?>
-
+		<h2 class="title is-2 canela-font has-text-centered"><?php echo esc_html( $selected_projects_title ); ?></h2>
+		<?php
+		$rows             = $game_work_rows;
+		$show_more_button = $show_more_button_game;
+		include get_template_directory() . '/template-parts/selected-projects.php';
+		?>
 	</div>
 </section>
+
+<?php if ( ! empty( $non_game_work_rows ) ) : ?>
+<section class="section" id="projects-section-other">
+	<div class="container is-max-widescreen">
+		<h2 class="title is-2 canela-font has-text-centered"><?php echo esc_html( $selected_projects_other_title ); ?></h2>
+		<?php
+		$rows             = $non_game_work_rows;
+		$show_more_button = $show_more_button_other;
+		include get_template_directory() . '/template-parts/selected-projects-grid.php';
+		?>
+	</div>
+</section>
+<?php endif; ?>
+
+<?php if ( ! empty( $game_jam_rows ) ) : ?>
+<section class="section" id="game-jams-section">
+	<div class="container is-max-widescreen">
+		<?php if ( $game_jams_heading ) : ?>
+		<h2 class="title is-2 canela-font has-text-centered mb-1"><?php echo esc_html( $game_jams_heading ); ?></h2>
+		<?php endif; ?>
+		<?php if ( $game_jams_subheading ) : ?>
+		<div class="content game-jams-subheading has-text-centered mb-6"><?php echo $game_jams_subheading; ?></div>
+		<?php endif; ?>
+		<?php include get_template_directory() . '/template-parts/game-jam-projects.php'; ?>
+	</div>
+</section>
+<?php endif; ?>
 
 <?php get_template_part( 'template-parts/video-modal' ); ?>
 

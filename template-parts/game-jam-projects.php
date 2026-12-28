@@ -1,15 +1,16 @@
 <?php
 /**
- * Role Landing page's "Game jams" section — small itch.io entries, deliberately simpler than
+ * "Game jams" section — small itch.io entries, deliberately simpler than
  * projects-all.php/coursework-items.php's cards: image + title only, the whole card itself
  * is the link (no separate media-link vs title split, no tags/description/button) since
- * these aren't `project` posts, just an image/title/URL row from that page's own
- * `game_jams.projects` ACF repeater (acf-json/group_7a1e2d3c4b5a6.json).
+ * these aren't `project` posts, just an image/title/URL row from the current page's own
+ * `game_jams.projects` ACF repeater (acf-json/group_7a1e2d3c4b5a6.json for Role Landing pages,
+ * acf-json/group_639acad741940.json for the front page — same field shape in both).
  * Reads $game_jam_rows (the repeater rows). Reuses .showcase-card/.showcase-media markup so
  * the same card/hover CSS applies without duplicating it — `.showcase-card` as an `<a>` with
  * `is-block` (Bulma helper, since `<a>` is inline by default) is the same pattern
  * projects-list.php uses for its own whole-card links.
- * Used by page-templates/role-landing-template.php. Not on the front page.
+ * Used by front-page.php and page-templates/role-landing-template.php.
  */
 ?>
 <div class="projects-all">

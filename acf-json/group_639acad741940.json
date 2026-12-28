@@ -100,12 +100,12 @@
             "placeholder": ""
         },
         {
-            "key": "field_6c2b3c4d5e6f7",
-            "label": "Selected projects",
-            "name": "selected_projects",
+            "key": "field_6d1a2b3c4d5e1",
+            "label": "Section title (game work)",
+            "name": "selected_projects_title",
             "aria-label": "",
-            "type": "relationship",
-            "instructions": "Projects shown in the \"Selected work\" section, in the order picked here.",
+            "type": "text",
+            "instructions": "Heading above the section below.",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -113,28 +113,19 @@
                 "class": "",
                 "id": ""
             },
-            "post_type": [
-                "project"
-            ],
-            "post_status": [
-                "publish"
-            ],
-            "taxonomy": [],
-            "filters": [
-                "search"
-            ],
-            "elements": [],
-            "min": "",
-            "max": "",
-            "return_format": "object"
+            "default_value": "Selected game work",
+            "placeholder": "",
+            "maxlength": "",
+            "prepend": "",
+            "append": ""
         },
         {
-            "key": "field_8f4a5b6c7d8e1",
-            "label": "Show \"More projects\" button",
-            "name": "show_more_projects_button",
+            "key": "field_6d1a2b3c4d5e2",
+            "label": "Section title (non-game work)",
+            "name": "selected_projects_other_title",
             "aria-label": "",
-            "type": "true_false",
-            "instructions": "Shows the \"More projects\" button after the Selected work rows, linking to the \/projects page.",
+            "type": "text",
+            "instructions": "Heading above the section below. Leave the Projects field below empty to skip this whole section.",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -142,11 +133,158 @@
                 "class": "",
                 "id": ""
             },
-            "message": "",
-            "default_value": 1,
-            "ui": 1,
-            "ui_on_text": "",
-            "ui_off_text": ""
+            "default_value": "Selected non-game work",
+            "placeholder": "",
+            "maxlength": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_6d1a2b3c4d5e5",
+            "label": "Other games (game jams)",
+            "name": "game_jams",
+            "aria-label": "",
+            "type": "group",
+            "instructions": "A small section of game jam \/ itch.io entries, rendered below the sections above. Leave the Projects repeater empty to skip this section entirely.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "layout": "block",
+            "sub_fields": [
+                {
+                    "key": "field_6d1a2b3c4d5e6",
+                    "label": "Heading",
+                    "name": "heading",
+                    "aria-label": "",
+                    "type": "text",
+                    "instructions": "",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "default_value": "Other games",
+                    "maxlength": "",
+                    "placeholder": "",
+                    "prepend": "",
+                    "append": ""
+                },
+                {
+                    "key": "field_6d1a2b3c4d5e7",
+                    "label": "Subheading",
+                    "name": "subheading",
+                    "aria-label": "",
+                    "type": "wysiwyg",
+                    "instructions": "e.g. link the words \"itch.io\" to your itch.io profile.",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "default_value": "More at itch.io",
+                    "tabs": "all",
+                    "toolbar": "basic",
+                    "media_upload": 0,
+                    "delay": 0
+                },
+                {
+                    "key": "field_6d1a2b3c4d5e8",
+                    "label": "Projects",
+                    "name": "projects",
+                    "aria-label": "",
+                    "type": "repeater",
+                    "instructions": "Each row becomes one card. Drag to reorder. Leave empty to skip this whole section.",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "layout": "table",
+                    "pagination": 0,
+                    "min": 0,
+                    "max": 0,
+                    "collapsed": "field_6d1a2b3c4d5ea",
+                    "button_label": "Add game",
+                    "rows_per_page": 20,
+                    "sub_fields": [
+                        {
+                            "key": "field_6d1a2b3c4d5e9",
+                            "label": "Image",
+                            "name": "image",
+                            "aria-label": "",
+                            "type": "image",
+                            "instructions": "",
+                            "required": 0,
+                            "conditional_logic": 0,
+                            "wrapper": {
+                                "width": "",
+                                "class": "",
+                                "id": ""
+                            },
+                            "return_format": "array",
+                            "library": "all",
+                            "min_width": "",
+                            "min_height": "",
+                            "min_size": "",
+                            "max_width": "",
+                            "max_height": "",
+                            "max_size": "",
+                            "mime_types": "",
+                            "preview_size": "medium",
+                            "parent_repeater": "field_6d1a2b3c4d5e8"
+                        },
+                        {
+                            "key": "field_6d1a2b3c4d5ea",
+                            "label": "Title",
+                            "name": "title",
+                            "aria-label": "",
+                            "type": "text",
+                            "instructions": "",
+                            "required": 0,
+                            "conditional_logic": 0,
+                            "wrapper": {
+                                "width": "",
+                                "class": "",
+                                "id": ""
+                            },
+                            "default_value": "",
+                            "maxlength": "",
+                            "placeholder": "",
+                            "prepend": "",
+                            "append": "",
+                            "parent_repeater": "field_6d1a2b3c4d5e8"
+                        },
+                        {
+                            "key": "field_6d1a2b3c4d5eb",
+                            "label": "Link",
+                            "name": "link",
+                            "aria-label": "",
+                            "type": "url",
+                            "instructions": "The itch.io page for this game.",
+                            "required": 0,
+                            "conditional_logic": 0,
+                            "wrapper": {
+                                "width": "",
+                                "class": "",
+                                "id": ""
+                            },
+                            "default_value": "",
+                            "placeholder": "",
+                            "parent_repeater": "field_6d1a2b3c4d5e8"
+                        }
+                    ]
+                }
+            ]
         }
     ],
     "location": [
@@ -167,5 +305,5 @@
     "active": true,
     "description": "",
     "show_in_rest": 0,
-    "modified": 1798447892
+    "modified": 1798495621
 }

@@ -1,8 +1,19 @@
 <?php
 /**
- * Front-page "Selected work" rows, curated and ordered via the front page's ACF
- * `selected_projects` relationship field. Reads $projects (array of WP_Post `project`
- * posts, in field order). Shares the `.projects-rows` media markup/behaviour with
+ * "Selected game work" rows — shared between the front page and the Role Landing template,
+ * both reading the same `game_work_projects` repeater field, which lives in its own separate
+ * ACF group (acf-json/group_7e1f2a3b4c5d6.json, "Project Showcase") rather than either page's
+ * own group — its location rule shows it on both templates. See that group's description. The
+ * front page's/Role Landing's "non-game work" section is a different, simpler card style — see
+ * template-parts/selected-projects-grid.php (also shared the same way).
+ * Reads $rows (array of `game_work_projects` repeater rows, in field order) — each row is
+ * `{project (WP_Post), override (bool), role_override, description_override}`. When `override`
+ * is on, role_override/description_override win over the project's own `preview_role`/
+ * `preview_body` whenever they're non-empty; otherwise (or when `override` is off) the project's
+ * own fields are used — same per-field fallback the old Role-Landing-only repeater had, now just
+ * gated by the boolean too. Everything else (title, thumbnail, tech, tags, accolades, trailer,
+ * link) always comes straight from the project itself — never duplicated per page.
+ * Shares the `.projects-rows` media markup/behaviour with
  * template-parts/projects-bento.php (image + optional hover video + optional trailer play
  * button) so initVideoHover()/initVideoModal() (app.js) and the dark-theme styling in
  * _theme-dark.scss work unchanged; the row itself is not a link.
@@ -14,30 +25,34 @@
  * bottom-left corner, desktop only (.showcase-media-awards, is-hidden-mobile) — a flex row capped at
  * 150px per image that shrinks items to fit if there are several, rather than wrapping.
  * Ends with an optional "More projects" button, reading $show_more_button (the page's own
- * `show_more_projects_button` ACF true/false field, default on) — this shortcode is meant to be
- * reused on more than just the front page, so the button and its toggle live here rather than
- * being added separately per page. Its href comes from jrsp_get_projects_page_url()
- * (functions.php), which finds whichever page has the "All Projects" template
- * (page-templates/projects-template.php) assigned in wp-admin, rather than a hardcoded
+ * `show_more_projects_button` ACF true/false field, default on). Its href comes from
+ * jrsp_get_projects_page_url() (functions.php), which finds whichever page has the "All Projects"
+ * template (page-templates/projects-template.php) assigned in wp-admin, rather than a hardcoded
  * /projects — falls back to /projects if no page has that template yet.
  * Rows alternate media left/right (odd rows get .is-media-right, reversing the .columns flex order),
  * desktop only — Bulma's flex-direction helpers have no responsive-breakpoint variants in this version
  * (unlike the display/visibility ones), so the reversal is hand-rolled in _theme-dark.scss under
  * mixins.desktop instead.
- * Used by [selected_projects].
  */
 ?>
 <div class="projects-rows selected-projects-rows">
-	<?php foreach ( $projects as $index => $project ) :
-		$is_media_right = ( $index % 2 === 1 );
-		$project_meta  = get_fields( $project->ID );
-		$preview       = $project_meta['preview'] ?? [];
-		$thumbnail     = get_the_post_thumbnail_url( $project->ID, 'large' );
-		$preview_video = $preview['preview_video'] ?? null;
-		$preview_role  = $preview['preview_role'] ?? null;
-		$body          = $preview['preview_body'] ?? null;
-		$without_link  = $preview['without_link'] ?? false;
-		$external_link = ! empty( $preview['external_link'] )
+	<?php foreach ( $rows as $index => $row ) :
+		$project = $row['project'];
+		if ( ! $project instanceof WP_Post ) {
+			continue;
+		}
+		$is_media_right        = ( $index % 2 === 1 );
+		$project_meta          = get_fields( $project->ID );
+		$preview               = $project_meta['preview'] ?? [];
+		$thumbnail             = get_the_post_thumbnail_url( $project->ID, 'large' );
+		$preview_video         = $preview['preview_video'] ?? null;
+		$has_override          = ! empty( $row['override'] );
+		$role_override         = $row['role_override'] ?? '';
+		$description_override  = $row['description_override'] ?? '';
+		$preview_role          = ( $has_override && $role_override !== '' ) ? $role_override : ( $preview['preview_role'] ?? null );
+		$body                  = ( $has_override && $description_override !== '' ) ? $description_override : ( $preview['preview_body'] ?? null );
+		$without_link          = $preview['without_link'] ?? false;
+		$external_link         = ! empty( $preview['external_link'] )
 						 ? $preview['external_link']
 						 : get_permalink( $project->ID );
 
@@ -131,11 +146,4 @@
 	<?php endforeach; ?>
 </div>
 
-<?php if ( $show_more_button ) : ?>
-<div class="has-text-centered mt-6">
-	<a class="button is-link is-rounded is-outlined" href="<?= esc_url( jrsp_get_projects_page_url() ) ?>">
-		<span>More projects</span>
-		<span class="icon"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
-	</a>
-</div>
-<?php endif; ?>
+<?php include get_template_directory() . '/template-parts/more-projects-button.php'; ?>
