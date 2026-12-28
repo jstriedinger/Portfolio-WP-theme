@@ -31,6 +31,17 @@ Template Name: Role Landing
  * the /projects page uses. Meant for e.g. one flagship project in the row section above, then a
  * few supporting projects in the grid below. Either section (or both) renders only if its own
  * array has rows — `role_landing_grid_heading` captions the grid section.
+ *
+ * The row section's trailing "More projects" button is toggled via its own `show_more_projects_button`
+ * true/false field (default on), same field name/behaviour as the front page's own toggle.
+ *
+ * A third, independently optional section follows both: `game_jams` (ACF group — heading
+ * (text), subheading (wysiwyg, basic toolbar — so "itch.io" can be linked out to a profile),
+ * and a `projects` repeater of `{image, title, link}`), for small itch.io entries — not
+ * `project` posts, so not reusable via the sections above. Rendered via
+ * template-parts/game-jam-projects.php (whole-card links, no tags/description/button). Skipped
+ * entirely when `game_jams.projects` has no rows. This section is Role-Landing-only, not on the
+ * front page.
  */
 
 get_header();
@@ -59,12 +70,19 @@ $about_page = get_page_by_path( 'about-me' );
 $about_url  = $about_page ? get_permalink( $about_page ) : home_url( '/about-me/' );
 
 $role_landing_rows = get_field( 'role_landing_projects', $page_id ) ?: [];
+$show_more_button  = get_field( 'show_more_projects_button', $page_id );
 
 // Second, independently optional section: see the file doc comment above.
 $grid_rows    = get_field( 'role_landing_projects_grid', $page_id ) ?: [];
 $grid_heading = get_field( 'role_landing_grid_heading', $page_id );
 $projects     = array_filter( array_map( fn( $row ) => $row['project'] ?? null, $grid_rows ) );
 $columns      = 3;
+
+// Third, independently optional section: see the file doc comment above.
+$game_jams             = get_field( 'game_jams', $page_id );
+$game_jam_rows         = $game_jams['projects'] ?? [];
+$game_jams_heading     = $game_jams['heading'] ?? '';
+$game_jams_subheading  = $game_jams['subheading'] ?? '';
 ?>
 
 <section class="section intro pt-0 is-relative" id="top-section">
@@ -128,6 +146,20 @@ $columns      = 3;
 		<h2 class="title is-2 canela-font has-text-centered"><?php echo esc_html( $grid_heading ); ?></h2>
 		<?php endif; ?>
 		<?php include get_template_directory() . '/template-parts/projects-all.php'; ?>
+	</div>
+</section>
+<?php endif; ?>
+
+<?php if ( ! empty( $game_jam_rows ) ) : ?>
+<section class="section" id="game-jams-section">
+	<div class="container is-max-widescreen">
+		<?php if ( $game_jams_heading ) : ?>
+		<h2 class="title is-2 canela-font has-text-centered mb-1"><?php echo esc_html( $game_jams_heading ); ?></h2>
+		<?php endif; ?>
+		<?php if ( $game_jams_subheading ) : ?>
+		<div class="content game-jams-subheading has-text-centered mb-6"><?php echo $game_jams_subheading; ?></div>
+		<?php endif; ?>
+		<?php include get_template_directory() . '/template-parts/game-jam-projects.php'; ?>
 	</div>
 </section>
 <?php endif; ?>

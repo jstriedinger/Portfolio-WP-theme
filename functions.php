@@ -368,12 +368,19 @@ add_shortcode( 'projects_showcase', 'projects_showcase_shortcode' );
 
 // Selected Projects Shortcode — front-page-only, curated list + order from the
 // front page's ACF `selected_projects` relationship field (return_format: object).
+// The trailing "More projects" button is toggled per-page via the `show_more_projects_button`
+// true/false field (default on) rather than a shortcode attribute, since this shortcode is
+// always called the same way (do_shortcode('[selected_projects]') in front-page.php) — an
+// attribute here wouldn't be editable from wp-admin.
 function selected_projects_shortcode( $atts ) {
-	$projects = get_field( 'selected_projects', get_queried_object_id() );
+	$page_id  = get_queried_object_id();
+	$projects = get_field( 'selected_projects', $page_id );
 
 	if ( empty( $projects ) ) {
 		return '';
 	}
+
+	$show_more_button = get_field( 'show_more_projects_button', $page_id );
 
 	ob_start();
 	include get_template_directory() . '/template-parts/selected-projects.php';

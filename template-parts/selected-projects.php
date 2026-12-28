@@ -13,10 +13,12 @@
  * preview_accolades with an Image (independent of Text) additionally overlay the media on the left,
  * bottom-left corner, desktop only (.showcase-media-awards, is-hidden-mobile) — a flex row capped at
  * 150px per image that shrinks items to fit if there are several, rather than wrapping.
- * Ends with a "More projects" button — this shortcode is meant to be reused on more than just the
- * front page, so the button lives here rather than being added separately per page. Its href comes
- * from jrsp_get_projects_page_url() (functions.php), which finds whichever page has the "All Projects"
- * template (page-templates/projects-template.php) assigned in wp-admin, rather than a hardcoded
+ * Ends with an optional "More projects" button, reading $show_more_button (the page's own
+ * `show_more_projects_button` ACF true/false field, default on) — this shortcode is meant to be
+ * reused on more than just the front page, so the button and its toggle live here rather than
+ * being added separately per page. Its href comes from jrsp_get_projects_page_url()
+ * (functions.php), which finds whichever page has the "All Projects" template
+ * (page-templates/projects-template.php) assigned in wp-admin, rather than a hardcoded
  * /projects — falls back to /projects if no page has that template yet.
  * Rows alternate media left/right (odd rows get .is-media-right, reversing the .columns flex order),
  * desktop only — Bulma's flex-direction helpers have no responsive-breakpoint variants in this version
@@ -129,9 +131,11 @@
 	<?php endforeach; ?>
 </div>
 
+<?php if ( $show_more_button ) : ?>
 <div class="has-text-centered mt-6">
 	<a class="button is-link is-rounded is-outlined" href="<?= esc_url( jrsp_get_projects_page_url() ) ?>">
 		<span>More projects</span>
 		<span class="icon"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
 	</a>
 </div>
+<?php endif; ?>

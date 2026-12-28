@@ -11,8 +11,10 @@
  * trailer, link) always comes straight from the real project. Kept as its own file rather
  * than reusing selected-projects.php directly since the data source (this repeater vs a
  * relationship field of plain project posts) and override logic differ; see that file's own
- * comment for what each piece of markup does. Ends with the same "More projects" button/link
- * as selected-projects.php, for the same visual parity with the front page.
+ * comment for what each piece of markup does. Ends with the same optional "More projects"
+ * button/link as selected-projects.php (reading $show_more_button, set by
+ * page-templates/role-landing-template.php from this page's own `show_more_projects_button`
+ * field), for the same visual parity with the front page.
  */
 ?>
 <div class="projects-rows selected-projects-rows">
@@ -124,9 +126,11 @@
 	<?php endforeach; ?>
 </div>
 
+<?php if ( $show_more_button ) : ?>
 <div class="has-text-centered mt-6">
 	<a class="button is-link is-rounded is-outlined" href="<?= esc_url( jrsp_get_projects_page_url() ) ?>">
 		<span>More projects</span>
 		<span class="icon"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
 	</a>
 </div>
+<?php endif; ?>

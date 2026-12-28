@@ -121,6 +121,26 @@
             "min": "",
             "max": "",
             "return_format": "object"
+        },
+        {
+            "key": "field_8f4a5b6c7d8e1",
+            "label": "Show \"More projects\" button",
+            "name": "show_more_projects_button",
+            "aria-label": "",
+            "type": "true_false",
+            "instructions": "Shows the \"More projects\" button after the Selected work rows, linking to the /projects page.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "message": "",
+            "default_value": 1,
+            "ui": 1,
+            "ui_on_text": "",
+            "ui_off_text": ""
         }
     ],
     "location": [
