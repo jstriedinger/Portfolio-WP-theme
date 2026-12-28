@@ -17,7 +17,10 @@
                 "id": ""
             },
             "default_value": "Jose Rafael Striedinger",
-            "placeholder": ""
+            "placeholder": "",
+            "maxlength": "",
+            "prepend": "",
+            "append": ""
         },
         {
             "key": "field_6b5e3f4a6b7c9",
@@ -34,7 +37,10 @@
                 "id": ""
             },
             "default_value": "Gameplay engineer and designer.",
-            "placeholder": ""
+            "placeholder": "",
+            "maxlength": "",
+            "prepend": "",
+            "append": ""
         },
         {
             "key": "field_639acad7c16e0",
@@ -82,7 +88,7 @@
             "name": "reel_video",
             "aria-label": "",
             "type": "url",
-            "instructions": "A YouTube URL \u2014 the only video for this card. When set, the hero's right-hand column shows a muted, looping, autoplaying embed of it with a \"Watch reel\" button that opens the real video, with sound, in the project-trailer modal. Leave blank to show nothing in that column.",
+            "instructions": "A YouTube or Vimeo URL — the only video for this card. When set, the hero's right-hand column shows a muted, looping, autoplaying embed of it with a \"Watch reel\" button that opens the real video, with sound, in the project-trailer modal. Leave blank to show nothing in that column.",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -128,7 +134,7 @@
             "name": "show_more_projects_button",
             "aria-label": "",
             "type": "true_false",
-            "instructions": "Shows the \"More projects\" button after the Selected work rows, linking to the /projects page.",
+            "instructions": "Shows the \"More projects\" button after the Selected work rows, linking to the \/projects page.",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -161,5 +167,5 @@
     "active": true,
     "description": "",
     "show_in_rest": 0,
-    "modified": 1793923100
+    "modified": 1798447892
 }

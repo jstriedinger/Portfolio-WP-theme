@@ -8,7 +8,7 @@
             "name": "hero_name",
             "aria-label": "",
             "type": "text",
-            "instructions": "The big H1 at the top of the hero. Same field name as the front page \u2014 leave blank to fall back to the same default.",
+            "instructions": "The big H1 at the top of the hero. Same field name as the front page — leave blank to fall back to the same default.",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -17,7 +17,10 @@
                 "id": ""
             },
             "default_value": "Jose Rafael Striedinger",
-            "placeholder": ""
+            "placeholder": "",
+            "maxlength": "",
+            "prepend": "",
+            "append": ""
         },
         {
             "key": "field_7b2c3d4e5f6a2",
@@ -25,7 +28,7 @@
             "name": "hero_tagline",
             "aria-label": "",
             "type": "text",
-            "instructions": "The line under the name \u2014 tailor this to the audience (e.g. \"Game designer.\" vs \"Gameplay engineer.\").",
+            "instructions": "The line under the name — tailor this to the audience (e.g. \"Game designer.\" vs \"Gameplay engineer.\").",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -34,7 +37,10 @@
                 "id": ""
             },
             "default_value": "Gameplay engineer and designer.",
-            "placeholder": ""
+            "placeholder": "",
+            "maxlength": "",
+            "prepend": "",
+            "append": ""
         },
         {
             "key": "field_7b2c3d4e5f6a3",
@@ -42,7 +48,7 @@
             "name": "cv",
             "aria-label": "",
             "type": "file",
-            "instructions": "Can be a different CV/resume file than the front page's.",
+            "instructions": "Can be a different CV\/resume file than the front page's.",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -62,7 +68,7 @@
             "name": "hero_intro",
             "aria-label": "",
             "type": "textarea",
-            "instructions": "One or two plain sentences under the subtitle: what you do, where, and your main tools \u2014 tailor this to the audience.",
+            "instructions": "One or two plain sentences under the subtitle: what you do, where, and your main tools — tailor this to the audience.",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -82,7 +88,7 @@
             "name": "reel_video",
             "aria-label": "",
             "type": "url",
-            "instructions": "A YouTube URL \u2014 same reel as the front page, just needs setting here too (ACF fields don't fall back across pages). The only video for this card. When set, the hero's right-hand column shows a muted, looping, autoplaying embed of it with a \"Watch reel\" button that opens the real video, with sound, in the project-trailer modal. Leave blank to show nothing in that column.",
+            "instructions": "A YouTube URL — same reel as the front page, just needs setting here too (ACF fields don't fall back across pages). The only video for this card. When set, the hero's right-hand column shows a muted, looping, autoplaying embed of it with a \"Watch reel\" button that opens the real video, with sound, in the project-trailer modal. Leave blank to show nothing in that column.",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -90,7 +96,7 @@
                 "class": "",
                 "id": ""
             },
-            "default_value": "https://youtu.be/EQAGyPW_tX0",
+            "default_value": "https:\/\/youtu.be\/EQAGyPW_tX0",
             "placeholder": ""
         },
         {
@@ -99,7 +105,7 @@
             "name": "role_landing_projects",
             "aria-label": "",
             "type": "repeater",
-            "instructions": "Pick the projects to show in \"Selected work\" on this landing page, in order. Role and description are optional per-row overrides for this audience \u2014 leave either blank to fall back to that project's own Preview role / Preview body.",
+            "instructions": "Pick the projects to show in \"Selected work\" on this landing page, in order. Role and description are optional per-row overrides for this audience — leave either blank to fall back to that project's own Preview role \/ Preview body.",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -192,7 +198,7 @@
             "name": "show_more_projects_button",
             "aria-label": "",
             "type": "true_false",
-            "instructions": "Shows the \"More projects\" button after the \"Selected work\" rows above, linking to the /projects page.",
+            "instructions": "Shows the \"More projects\" button after the \"Selected work\" rows above, linking to the \/projects page.",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -221,7 +227,10 @@
                 "id": ""
             },
             "default_value": "More projects",
-            "placeholder": ""
+            "placeholder": "",
+            "maxlength": "",
+            "prepend": "",
+            "append": ""
         },
         {
             "key": "field_7c3d4e5f6a7b1",
@@ -229,7 +238,7 @@
             "name": "role_landing_projects_grid",
             "aria-label": "",
             "type": "repeater",
-            "instructions": "A second, optional projects section rendered as a 3-column grid (same cards as the /projects page) below the row above \u2014 e.g. a few supporting projects under one flagship project above. Leave empty to skip this section entirely.",
+            "instructions": "A second, optional projects section rendered as a 3-column grid (same cards as the \/projects page) below the row above — e.g. a few supporting projects under one flagship project above. Leave empty to skip this section entirely.",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -280,7 +289,7 @@
             "name": "game_jams",
             "aria-label": "",
             "type": "group",
-            "instructions": "A small section of game jam / itch.io entries, rendered below the projects sections above. Leave the Projects repeater empty to skip this section entirely.",
+            "instructions": "A small section of game jam \/ itch.io entries, rendered below the projects sections above. Leave the Projects repeater empty to skip this section entirely.",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -427,7 +436,7 @@
             {
                 "param": "post_template",
                 "operator": "==",
-                "value": "page-templates/role-landing-template.php"
+                "value": "page-templates\/role-landing-template.php"
             }
         ]
     ],
@@ -440,5 +449,6 @@
     "active": true,
     "description": "",
     "show_in_rest": 0,
-    "modified": 1797721800
+    "modified": 1798488695,
+    "local_file": "C:\/Users\/Jose2\/Local Sites\/jstriedinger\/app\/public\/wp-content\/themes\/Portfolio-WP-theme\/acf-json\/group_7a1e2d3c4b5a6.json"
 }
