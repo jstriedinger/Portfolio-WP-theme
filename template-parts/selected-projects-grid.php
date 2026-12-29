@@ -23,7 +23,7 @@
  */
 ?>
 <div class="projects-all selected-projects-grid">
-	<div class="columns is-multiline is-variable is-5 is-centered">
+	<div class="columns is-multiline is-variable is-8 is-centered">
 		<?php foreach ( $rows as $row ) :
 			$project = $row['project'];
 			if ( ! $project instanceof WP_Post ) {
@@ -46,7 +46,7 @@
 			$media_tag  = $without_link ? 'div' : 'a';
 			$media_attr = $without_link ? '' : ' href="' . esc_url( $external_link ) . '" aria-label="' . esc_attr( $project->post_title ) . '"';
 		?>
-		<div class="column is-6-tablet is-4-desktop">
+		<div class="column is-6-tablet is-5-desktop">
 			<div class="showcase-card <?= $preview_video ? 'has-video' : '' ?>">
 				<<?= $media_tag ?> class="showcase-media-link"<?= $media_attr ?>>
 					<div class="showcase-media is-aspect-ratio-16by9 mb-3">

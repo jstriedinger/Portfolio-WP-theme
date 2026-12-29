@@ -144,7 +144,7 @@ $game_jams_subheading  = $game_jams['subheading'] ?? '';
 
 <?php if ( ! empty( $non_game_work_rows ) ) : ?>
 <section class="section" id="projects-section-grid">
-	<div class="container is-max-widescreen">
+	<div class="container">
 		<h2 class="title is-2 canela-font has-text-centered section-heading-divided"><?php echo esc_html( $selected_projects_other_title ); ?></h2>
 		<?php
 		$rows = $non_game_work_rows;
