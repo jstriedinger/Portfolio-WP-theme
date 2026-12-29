@@ -10,19 +10,20 @@
  * .showcase-media/.project-video markup/behavior as every other project grid on the site),
  * title, then a short description. Deliberately no role/tech line, no tags, no accolades and no
  * button — these are a secondary, lighter-weight section, with any role/context folded into the
- * description text itself instead of a separate field. The row's own `role_override` field
- * exists for ACF parity with the game-work repeater but is intentionally never rendered here.
+ * description text itself instead of a separate field. Unlike the game-work repeater, this row
+ * shape has no `role_override` field at all (not just an unrendered one) — this section never
+ * shows a role, so there's nothing for it to override.
  * Description: when the row's `override` is on and `description_override` is non-empty, that
  * wysiwyg HTML is used as-is; otherwise falls back to the project's own `preview_desc` (a plain
  * textarea, so run through nl2br()). Only the media is a link (same convention as
  * projects-all.php) — title and description are plain text.
- * Reads $rows (array of `non_game_work_projects` repeater rows, in field order) and
- * $show_more_button for the shared trailing "More projects" button
- * (template-parts/more-projects-button.php).
+ * Reads $rows (array of `non_game_work_projects` repeater rows, in field order). Deliberately no
+ * trailing "more" button here — this section is meant to stay a handful of rows (~3) that always
+ * render in full; see selected-projects.php for the game-work section's own toggleable button.
  */
 ?>
 <div class="projects-all selected-projects-grid">
-	<div class="columns is-multiline is-variable is-5">
+	<div class="columns is-multiline is-variable is-5 is-centered">
 		<?php foreach ( $rows as $row ) :
 			$project = $row['project'];
 			if ( ! $project instanceof WP_Post ) {
@@ -67,5 +68,3 @@
 		<?php endforeach; ?>
 	</div>
 </div>
-
-<?php include get_template_directory() . '/template-parts/more-projects-button.php'; ?>

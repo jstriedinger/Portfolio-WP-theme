@@ -24,11 +24,13 @@
  * preview_accolades with an Image (independent of Text) additionally overlay the media on the left,
  * bottom-left corner, desktop only (.showcase-media-awards, is-hidden-mobile) — a flex row capped at
  * 150px per image that shrinks items to fit if there are several, rather than wrapping.
- * Ends with an optional "More projects" button, reading $show_more_button (the page's own
- * `show_more_projects_button` ACF true/false field, default on). Its href comes from
+ * Ends with an optional "More game projects" button, reading $show_more_button (the shared
+ * "Project Showcase" group's `show_more_projects_button` ACF true/false field, default on,
+ * grouped in that group's "Game work" tab alongside the repeater itself). Its href comes from
  * jrsp_get_projects_page_url() (functions.php), which finds whichever page has the "All Projects"
  * template (page-templates/projects-template.php) assigned in wp-admin, rather than a hardcoded
- * /projects — falls back to /projects if no page has that template yet.
+ * /projects — falls back to /projects if no page has that template yet. (The non-game-work grid,
+ * selected-projects-grid.php, has no such button — that section always renders all of its rows.)
  * Rows alternate media left/right (odd rows get .is-media-right, reversing the .columns flex order),
  * desktop only — Bulma's flex-direction helpers have no responsive-breakpoint variants in this version
  * (unlike the display/visibility ones), so the reversal is hand-rolled in _theme-dark.scss under
@@ -146,4 +148,11 @@
 	<?php endforeach; ?>
 </div>
 
-<?php include get_template_directory() . '/template-parts/more-projects-button.php'; ?>
+<?php if ( $show_more_button ) : ?>
+<div class="has-text-centered mt-6">
+	<a class="button is-link is-rounded is-outlined" href="<?= esc_url( jrsp_get_projects_page_url() ) ?>">
+		<span>More game projects</span>
+		<span class="icon"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+	</a>
+</div>
+<?php endif; ?>

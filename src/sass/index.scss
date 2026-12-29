@@ -199,6 +199,24 @@ html {
 	border-bottom: 1px solid $theme-line;
 }
 
+// Centered section heading flanked by two thin rules — a subtle "— Selected game work —"
+// break, used instead of .section-title (a left-aligned bottom bar) where the heading itself
+// is centered. The heading's text becomes an anonymous flex item between the two rule
+// pseudo-elements, so no extra markup/wrapper span is needed.
+.section-heading-divided {
+	display: flex;
+	align-items: center;
+	gap: 1.5rem;
+
+	&::before,
+	&::after {
+		content: "";
+		flex: 1 1 auto;
+		height: 1px;
+		background: $theme-line;
+	}
+}
+
 // ============================================================
 // Project card — shared visual language
 // ============================================================

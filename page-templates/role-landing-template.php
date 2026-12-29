@@ -17,23 +17,26 @@ Template Name: Role Landing
  * the reel (`reel_video`'s "Watch reel" card); if that's not set, that column is just empty.
  *
  * The projects sections are identical to the front page's, by design: both this template and
- * front-page.php read the same `game_work_projects`/`non_game_work_projects` repeater fields,
- * which aren't defined on this template's own group or the front page's — they live in their own
- * separate ACF group (acf-json/group_7e1f2a3b4c5d6.json, "Project Showcase"), whose location rule
- * shows it on both templates, so editing the field shape updates both at once. Each row is
- * `{project (Post Object), override, role_override, description_override}`: role/description
- * overrides only take effect when `override` is on,
- * falling back to that project's own Preview role/body otherwise. Rendered via the same
- * template-parts/selected-projects.php (full-row style, "game work") and
- * template-parts/selected-projects-grid.php (3-column style, "non-game work") front-page.php
- * uses, so a change to either template's markup applies everywhere automatically. Either section
- * renders only if its own repeater has rows; `role_landing_grid_heading` captions the non-game-work
- * section (front page's equivalent, `selected_projects_other_title`, is a separate field per
- * page, same as the hero fields below).
- *
- * Each section's trailing "More projects" button is toggled via `show_more_projects_button`/
- * `show_more_projects_button_other` (default on) — both also live in the shared "Project
- * Showcase" group, same field name/behaviour as the front page's own toggles.
+ * front-page.php read the same `selected_projects_title`/`game_work_projects`/
+ * `selected_projects_other_title`/`non_game_work_projects` fields, which aren't defined on this
+ * template's own group or the front page's — they live in their own separate ACF group
+ * (acf-json/group_7e1f2a3b4c5d6.json, "Project Showcase"), whose location rule shows it on both
+ * templates, so editing the field shape updates both at once — this page just has its own values
+ * for them, same as the hero fields below. That group is split into two ACF tabs ("Game work" /
+ * "Non-game work") so each section's own heading + toggle live visually inside it instead of
+ * floating separately: the "Game work" tab holds `selected_projects_title`, `game_work_projects`,
+ * and the `show_more_projects_button` ("More game projects") toggle; the "Non-game work" tab
+ * holds `selected_projects_other_title` and `non_game_work_projects` only — that section is a
+ * handful of rows (kept to ~3) that always render in full, with no "more" link and no toggle
+ * field for it. Game-work rows are `{project (Post Object), override, role_override,
+ * description_override}`; non-game-work rows drop `role_override` (that section never shows a
+ * role) — override only takes effect when `override` is on, falling back to that project's own
+ * Preview role/body otherwise. Rendered via the same template-parts/selected-projects.php
+ * (full-row style, "game work") and template-parts/selected-projects-grid.php (3-column style,
+ * "non-game work") front-page.php uses, so a change to either template's markup applies
+ * everywhere automatically. Each section — title, rows and (for game work) its button — is
+ * wrapped in its own `if ( ! empty( $..._rows ) )` guard, so an empty repeater hides the whole
+ * section, title included, not just the rows.
  *
  * A third, independently optional section follows both: `game_jams` (ACF group — heading
  * (text), subheading (wysiwyg, basic toolbar — so "itch.io" can be linked out to a profile),
@@ -66,13 +69,13 @@ $reel_card_poster = $reel_poster ?: ( $reel_video['thumbnail'] ?? '' );
 $about_page = get_page_by_path( 'about-me' );
 $about_url  = $about_page ? get_permalink( $about_page ) : home_url( '/about-me/' );
 
-$game_work_rows        = get_field( 'game_work_projects', $page_id ) ?: [];
-$show_more_button_game = get_field( 'show_more_projects_button', $page_id );
+$selected_projects_title = get_field( 'selected_projects_title', $page_id ) ?: 'Selected game work';
+$game_work_rows           = get_field( 'game_work_projects', $page_id ) ?: [];
+$show_more_button_game    = get_field( 'show_more_projects_button', $page_id );
 
 // Second, independently optional section: see the file doc comment above.
-$non_game_work_rows     = get_field( 'non_game_work_projects', $page_id ) ?: [];
-$grid_heading           = get_field( 'role_landing_grid_heading', $page_id );
-$show_more_button_other = get_field( 'show_more_projects_button_other', $page_id );
+$selected_projects_other_title = get_field( 'selected_projects_other_title', $page_id ) ?: 'Selected non-game work';
+$non_game_work_rows            = get_field( 'non_game_work_projects', $page_id ) ?: [];
 
 // Third, independently optional section: see the file doc comment above.
 $game_jams             = get_field( 'game_jams', $page_id );
@@ -129,7 +132,7 @@ $game_jams_subheading  = $game_jams['subheading'] ?? '';
 <?php if ( ! empty( $game_work_rows ) ) : ?>
 <section class="section" id="projects-section">
 	<div class="container is-max-widescreen">
-		<h2 class="title is-2 canela-font has-text-centered">Selected game work</h2>
+		<h2 class="title is-2 canela-font has-text-centered section-heading-divided"><?php echo esc_html( $selected_projects_title ); ?></h2>
 		<?php
 		$rows             = $game_work_rows;
 		$show_more_button = $show_more_button_game;
@@ -142,12 +145,9 @@ $game_jams_subheading  = $game_jams['subheading'] ?? '';
 <?php if ( ! empty( $non_game_work_rows ) ) : ?>
 <section class="section" id="projects-section-grid">
 	<div class="container is-max-widescreen">
-		<?php if ( $grid_heading ) : ?>
-		<h2 class="title is-2 canela-font has-text-centered"><?php echo esc_html( $grid_heading ); ?></h2>
-		<?php endif; ?>
+		<h2 class="title is-2 canela-font has-text-centered section-heading-divided"><?php echo esc_html( $selected_projects_other_title ); ?></h2>
 		<?php
-		$rows             = $non_game_work_rows;
-		$show_more_button = $show_more_button_other;
+		$rows = $non_game_work_rows;
 		include get_template_directory() . '/template-parts/selected-projects-grid.php';
 		?>
 	</div>

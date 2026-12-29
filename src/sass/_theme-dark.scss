@@ -643,6 +643,15 @@ body:not(.theme-light) {
 		}
 	}
 
+	// Same neutral-line convention as .section-title above, just as the two flanking rules
+	// either side of a centered heading instead of one bar underneath.
+	.section-heading-divided {
+		&::before,
+		&::after {
+			background: $dk-ink-faint;
+		}
+	}
+
 	// Selected work rows (template-parts/projects-bento.php and template-parts/selected-projects.php
 	// share this wrapper class). Each row is a plain Bulma .columns row: media on the left (links to
 	// the project, plays the preview video while the row is hovered), text on the right. The row

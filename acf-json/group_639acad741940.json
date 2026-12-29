@@ -100,46 +100,6 @@
             "placeholder": ""
         },
         {
-            "key": "field_6d1a2b3c4d5e1",
-            "label": "Section title (game work)",
-            "name": "selected_projects_title",
-            "aria-label": "",
-            "type": "text",
-            "instructions": "Heading above the section below.",
-            "required": 0,
-            "conditional_logic": 0,
-            "wrapper": {
-                "width": "",
-                "class": "",
-                "id": ""
-            },
-            "default_value": "Selected game work",
-            "placeholder": "",
-            "maxlength": "",
-            "prepend": "",
-            "append": ""
-        },
-        {
-            "key": "field_6d1a2b3c4d5e2",
-            "label": "Section title (non-game work)",
-            "name": "selected_projects_other_title",
-            "aria-label": "",
-            "type": "text",
-            "instructions": "Heading above the section below. Leave the Projects field below empty to skip this whole section.",
-            "required": 0,
-            "conditional_logic": 0,
-            "wrapper": {
-                "width": "",
-                "class": "",
-                "id": ""
-            },
-            "default_value": "Selected non-game work",
-            "placeholder": "",
-            "maxlength": "",
-            "prepend": "",
-            "append": ""
-        },
-        {
             "key": "field_6d1a2b3c4d5e5",
             "label": "Other games (game jams)",
             "name": "game_jams",
@@ -305,5 +265,5 @@
     "active": true,
     "description": "",
     "show_in_rest": 0,
-    "modified": 1798495621
+    "modified": 1798505288
 }

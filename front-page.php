@@ -36,23 +36,28 @@ $about_page    = get_page_by_path( 'about-me' );
 $about_url     = $about_page ? get_permalink( $about_page ) : home_url( '/about-me/' );
 
 // "Selected work" is split into two independently curated sections — game work and non-game
-// work — both reading `game_work_projects`/`non_game_work_projects` plus their matching
-// `show_more_projects_button`/`show_more_projects_button_other` toggles, all four living in
-// their own separate ACF group (acf-json/group_7e1f2a3b4c5d6.json, "Project Showcase"), not this
-// page's own group — its location rule shows it here and on the Role Landing template
+// work — both reading `game_work_projects`/`non_game_work_projects`, which live in their own
+// separate ACF group (acf-json/group_7e1f2a3b4c5d6.json, "Project Showcase"), not this page's own
+// group — its location rule shows it here and on the Role Landing template
 // (page-templates/role-landing-template.php), so both edit/render the exact same field shape
-// without duplicating the definition. Each repeater
-// row is `{project, override, role_override, description_override}` — see
-// template-parts/selected-projects.php (full-row "game work" style) and
-// template-parts/selected-projects-grid.php (3-column "non-game work" style) for the
-// override-vs-fallback rendering logic, shared with Role Landing. Each section has its own
-// editable heading (defined on this page's own group); non-game work only renders if it has rows.
+// without duplicating the definition. The group is split into two ACF tabs so each section's own
+// heading + toggle live visually inside it rather than floating separately: the "Game work" tab
+// holds `selected_projects_title`, `game_work_projects`, and the `show_more_projects_button`
+// ("More game projects") toggle; the "Non-game work" tab holds `selected_projects_other_title`
+// and `non_game_work_projects` only — that section is a handful of rows (kept to ~3) that always
+// render in full, with no "more" link and no toggle field for it. Game-work rows are
+// `{project, override, role_override, description_override}`; non-game-work rows drop
+// `role_override` since that section never shows a role. See template-parts/selected-projects.php
+// (full-row "game work" style) and template-parts/selected-projects-grid.php (3-column
+// "non-game work" style) for the override-vs-fallback rendering logic, shared with Role Landing.
+// Each section — title, rows and (for game work) its button — is wrapped in its own
+// `if ( ! empty( $..._rows ) )` guard, so an empty repeater hides the whole section, title
+// included, not just the rows.
 $selected_projects_title       = get_field( 'selected_projects_title', $front_page_id ) ?: 'Selected game work';
 $selected_projects_other_title = get_field( 'selected_projects_other_title', $front_page_id ) ?: 'Selected non-game work';
 $game_work_rows                = get_field( 'game_work_projects', $front_page_id ) ?: [];
 $show_more_button_game         = get_field( 'show_more_projects_button', $front_page_id );
 $non_game_work_rows            = get_field( 'non_game_work_projects', $front_page_id ) ?: [];
-$show_more_button_other        = get_field( 'show_more_projects_button_other', $front_page_id );
 
 // Third, independently optional section: small itch.io / game-jam entries, not `project`
 // posts — same `game_jams` group field shape as page-templates/role-landing-template.php,
@@ -109,9 +114,10 @@ $game_jams_subheading = $game_jams['subheading'] ?? '';
 	</div>
 </section>
 
+<?php if ( ! empty( $game_work_rows ) ) : ?>
 <section class="section" id="projects-section">
 	<div class="container is-max-widescreen">
-		<h2 class="title is-2 canela-font has-text-centered"><?php echo esc_html( $selected_projects_title ); ?></h2>
+		<h2 class="title is-2 canela-font has-text-centered section-heading-divided"><?php echo esc_html( $selected_projects_title ); ?></h2>
 		<?php
 		$rows             = $game_work_rows;
 		$show_more_button = $show_more_button_game;
@@ -119,14 +125,14 @@ $game_jams_subheading = $game_jams['subheading'] ?? '';
 		?>
 	</div>
 </section>
+<?php endif; ?>
 
 <?php if ( ! empty( $non_game_work_rows ) ) : ?>
 <section class="section" id="projects-section-other">
-	<div class="container is-max-widescreen">
-		<h2 class="title is-2 canela-font has-text-centered"><?php echo esc_html( $selected_projects_other_title ); ?></h2>
+	<div class="container">
+		<h2 class="title is-2 canela-font has-text-centered section-heading-divided"><?php echo esc_html( $selected_projects_other_title ); ?></h2>
 		<?php
-		$rows             = $non_game_work_rows;
-		$show_more_button = $show_more_button_other;
+		$rows = $non_game_work_rows;
 		include get_template_directory() . '/template-parts/selected-projects-grid.php';
 		?>
 	</div>

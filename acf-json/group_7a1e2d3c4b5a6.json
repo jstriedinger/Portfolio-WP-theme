@@ -100,26 +100,6 @@
             "placeholder": ""
         },
         {
-            "key": "field_7c3d4e5f6a7b3",
-            "label": "Section title (non-game work)",
-            "name": "role_landing_grid_heading",
-            "aria-label": "",
-            "type": "text",
-            "instructions": "Heading for the non-game work section below. Leave blank, along with the projects below, to skip that whole section.",
-            "required": 0,
-            "conditional_logic": 0,
-            "wrapper": {
-                "width": "",
-                "class": "",
-                "id": ""
-            },
-            "default_value": "Selected non-game work",
-            "placeholder": "",
-            "maxlength": "",
-            "prepend": "",
-            "append": ""
-        },
-        {
             "key": "field_9c2d3e4f5a6b1",
             "label": "Game jams",
             "name": "game_jams",
@@ -285,6 +265,6 @@
     "active": true,
     "description": "",
     "show_in_rest": 0,
-    "modified": 1798495621,
+    "modified": 1798505288,
     "local_file": "C:\/Users\/Jose2\/Local Sites\/jstriedinger\/app\/public\/wp-content\/themes\/Portfolio-WP-theme\/acf-json\/group_7a1e2d3c4b5a6.json"
 }
